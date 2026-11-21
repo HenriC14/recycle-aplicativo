@@ -1,4 +1,6 @@
+
 using recycleAPP.Services;
+using recycleAPP.Views;
 
 namespace recycleAPP.Views.Controls;
 
@@ -9,15 +11,63 @@ public partial class SettingsMenu : ContentView
         InitializeComponent();
     }
 
-    private void OnEngrenagemTapped(object sender, EventArgs e)
+    private void OnEngrenagemTapped(
+        object sender,
+        EventArgs e)
     {
-        DropdownBorder.IsVisible = !DropdownBorder.IsVisible;
+        DropdownBorder.IsVisible =
+            !DropdownBorder.IsVisible;
     }
 
-    private async void OnLogoutClicked(object sender, EventArgs e)
+    // ==========================================
+    // LOGOUT
+    // ==========================================
+
+    private async void OnLogoutClicked(
+        object sender,
+        EventArgs e)
     {
+        DropdownBorder.IsVisible = false;
+
+        var usuario = CurrentSession.UsuarioLogado;
+
+        if (usuario is null)
+            return;
+
+        // Verifica se existe reciclagem ativa
+        // pertencente ao usuário atual.
+        bool possuiReciclagemAtiva =
+            ReciclagemEmAndamentoService.EstaAtivaPara(
+                usuario.Username
+            );
+
+        if (possuiReciclagemAtiva)
+        {
+            // Exibe a confirmação personalizada.
+            bool desejaEncerrar =
+                await ConfirmarEncerramentoReciclagemPage
+                    .MostrarAsync();
+
+            // Cancelar mantém a conta e a reciclagem.
+            if (!desejaEncerrar)
+                return;
+
+            // Encerrar finaliza a reciclagem.
+            ReciclagemEmAndamentoService.Encerrar(
+                usuario.Username
+            );
+        }
+
+        // ======================================
+        // FINALIZAR SESSÃO
+        // ======================================
+
         CurrentSession.UsuarioLogado = null;
-        await Shell.Current.GoToAsync(nameof(SelecionarTipoPage));
-    }
 
+        CurrentSession.NotificacoesColetorVerificadas = false;
+
+        await Shell.Current.GoToAsync(
+            nameof(SelecionarTipoPage)
+        );
+    }
 }

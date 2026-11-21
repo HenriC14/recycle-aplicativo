@@ -9,6 +9,7 @@ public partial class SolicitacaoReciclagemPage
     : ContentPage, IQueryAttributable
 {
     private MockUser? _coletor;
+
     private MockUser? _reciclador;
 
     private readonly HashSet<string> _materiaisSelecionados =
@@ -19,7 +20,10 @@ public partial class SolicitacaoReciclagemPage
         InitializeComponent();
     }
 
-    // Recebe o coletor selecionado no perfil
+    // ==========================================
+    // RECEBER COLETOR PELA NAVEGAÇÃO
+    // ==========================================
+
     public void ApplyQueryAttributes(
         IDictionary<string, object> query)
     {
@@ -30,7 +34,10 @@ public partial class SolicitacaoReciclagemPage
         }
     }
 
-    // Carrega os dados dos usuários
+    // ==========================================
+    // CARREGAR DADOS DOS USUÁRIOS
+    // ==========================================
+
     protected override void OnAppearing()
     {
         base.OnAppearing();
@@ -43,8 +50,8 @@ public partial class SolicitacaoReciclagemPage
 
             ColetorImagem.Source =
                 string.IsNullOrWhiteSpace(_coletor.ImagemDePerfil)
-                ? null
-                : _coletor.ImagemDePerfil;
+                    ? null
+                    : _coletor.ImagemDePerfil;
         }
 
         if (_reciclador is not null)
@@ -53,8 +60,8 @@ public partial class SolicitacaoReciclagemPage
 
             RecicladorImagem.Source =
                 string.IsNullOrWhiteSpace(_reciclador.ImagemDePerfil)
-                ? null
-                : _reciclador.ImagemDePerfil;
+                    ? null
+                    : _reciclador.ImagemDePerfil;
         }
     }
 
@@ -142,7 +149,7 @@ public partial class SolicitacaoReciclagemPage
         object sender,
         EventArgs e)
     {
-        // Verifica o coletor
+        // Verifica o coletor.
         if (_coletor is null)
         {
             await DisplayAlert(
@@ -154,7 +161,7 @@ public partial class SolicitacaoReciclagemPage
             return;
         }
 
-        // Verifica o reciclador
+        // Verifica o reciclador.
         if (_reciclador is null ||
             _reciclador.Tipo != TipoUsuario.Reciclador)
         {
@@ -167,7 +174,7 @@ public partial class SolicitacaoReciclagemPage
             return;
         }
 
-        // Verifica os materiais
+        // Verifica os materiais.
         if (_materiaisSelecionados.Count == 0)
         {
             await DisplayAlert(
@@ -179,19 +186,19 @@ public partial class SolicitacaoReciclagemPage
             return;
         }
 
-        // Recupera o peso selecionado
+        // Recupera o peso selecionado.
         var peso = PesoOptions.Children
             .OfType<RadioButton>()
             .FirstOrDefault(r => r.IsChecked)?
             .Value?.ToString();
 
-        // Recupera o estado selecionado
+        // Recupera o estado selecionado.
         var estado = EstadoOptions.Children
             .OfType<RadioButton>()
             .FirstOrDefault(r => r.IsChecked)?
             .Value?.ToString();
 
-        // Recupera os volumes selecionados
+        // Recupera os volumes selecionados.
         var volume = new List<string>();
 
         if (VolumeUmaMao.IsChecked)
@@ -206,7 +213,7 @@ public partial class SolicitacaoReciclagemPage
         if (VolumeVeiculo.IsChecked)
             volume.Add("Preciso de um veículo");
 
-        // Validação das respostas
+        // Validação das respostas.
         if (string.IsNullOrWhiteSpace(peso) ||
             string.IsNullOrWhiteSpace(estado) ||
             volume.Count == 0)
@@ -220,7 +227,10 @@ public partial class SolicitacaoReciclagemPage
             return;
         }
 
-        // Cria a solicitação
+        // ======================================
+        // CRIAR SOLICITAÇÃO
+        // ======================================
+
         var solicitacao = new SolicitacaoReciclagem
         {
             ColetorUsername = _coletor.Username,
@@ -242,11 +252,26 @@ public partial class SolicitacaoReciclagemPage
             EstadoMaterial = estado
         };
 
-        // Registra no MockUserService
+        // ======================================
+        // SALVAR E INICIAR RECICLAGEM
+        // ======================================
+
         try
         {
+            // Salva a solicitação no Mock.
             await MockUserService.RegistrarSolicitacaoAsync(
                 solicitacao
+            );
+
+            // Inicia a reciclagem do reciclador.
+            //
+            // FUTURA IMPLEMENTAÇÃO:
+            // Quando existir o sistema de aceite do coletor,
+            // esta chamada deverá acontecer somente depois
+            // que a solicitação for aceita.
+
+            ReciclagemEmAndamentoService.Iniciar(
+                _reciclador.Username
             );
 
             await DisplayAlert(
@@ -255,6 +280,7 @@ public partial class SolicitacaoReciclagemPage
                 "OK"
             );
 
+            // Volta para a página anterior.
             await Shell.Current.GoToAsync("..");
         }
         catch (Exception ex)

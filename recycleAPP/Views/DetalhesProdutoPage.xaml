@@ -1,67 +1,89 @@
 <?xml version="1.0" encoding="utf-8" ?>
+
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:recycleAPP.Views.Controls"
              x:Class="recycleAPP.Views.DetalhesProdutoPage"
              BackgroundColor="#EAFBEF"
              Shell.NavBarIsVisible="False">
 
-    <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="14">
+    <Grid RowDefinitions="*,Auto">
 
-            <Button Text="Voltar"
-                    Clicked="OnVoltarClicked"
-                    BackgroundColor="#C9F4D4"
-                    TextColor="Black"
-                    FontAttributes="Bold"
-                    CornerRadius="20"
-                    HeightRequest="40"
-                    HorizontalOptions="Start"
-                    WidthRequest="120" />
+        <!-- ================================== -->
+        <!-- DETALHES DO PRODUTO -->
+        <!-- ================================== -->
 
-            <Image x:Name="ImagemProduto"
-                   Aspect="AspectFill"
-                   HeightRequest="220"
-                   WidthRequest="220"
-                   HorizontalOptions="Center" />
+        <ScrollView Grid.Row="0">
 
-            <Label x:Name="NomeLabel"
-                   TextColor="Black"
-                   FontSize="22"
-                   FontAttributes="Bold"
-                   HorizontalTextAlignment="Center" />
+            <VerticalStackLayout Padding="20"
+                                 Spacing="14">
 
-            <Label x:Name="EmpresaLabel"
-                   FontSize="15"
-                   TextColor="Gray"
-                   HorizontalOptions="Center" />
+                <Button Text="Voltar"
+                        Clicked="OnVoltarClicked"
+                        BackgroundColor="#C9F4D4"
+                        TextColor="Black"
+                        FontAttributes="Bold"
+                        CornerRadius="20"
+                        HeightRequest="40"
+                        HorizontalOptions="Start"
+                        WidthRequest="120" />
 
-            <Border StrokeShape="RoundRectangle 16"
-                    Stroke="#3FBF63"
-                    StrokeThickness="1"
-                    BackgroundColor="White"
-                    Padding="16"
-                    HorizontalOptions="Center">
-                <Label x:Name="CustoLabel"
-                       FontSize="18"
+                <Image x:Name="ImagemProduto"
+                       Aspect="AspectFill"
+                       HeightRequest="220"
+                       WidthRequest="220"
+                       HorizontalOptions="Center" />
+
+                <Label x:Name="NomeLabel"
+                       TextColor="Black"
+                       FontSize="22"
                        FontAttributes="Bold"
-                       TextColor="#1F8A3B" />
-            </Border>
+                       HorizontalTextAlignment="Center" />
 
-            <Label x:Name="DescricaoLabel"
-                   FontSize="13"
-                   TextColor="Gray"
-                   HorizontalTextAlignment="Center"
-                   Margin="50,20,50,0" />
+                <Label x:Name="EmpresaLabel"
+                       FontSize="15"
+                       TextColor="Gray"
+                       HorizontalOptions="Center" />
 
-            <Button Text="Trocar por pontos"
-                    Clicked="OnTrocarClicked"
-                    BackgroundColor="#3FBF63"
-                    TextColor="White"
-                    FontAttributes="Bold"
-                    CornerRadius="24"
-                    HeightRequest="48"
-                    Margin="0,12,0,0" />
+                <Border StrokeShape="RoundRectangle 16"
+                        Stroke="#3FBF63"
+                        StrokeThickness="1"
+                        BackgroundColor="White"
+                        Padding="16"
+                        HorizontalOptions="Center">
 
-        </VerticalStackLayout>
-    </ScrollView>
+                    <Label x:Name="CustoLabel"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           TextColor="#1F8A3B" />
+
+                </Border>
+
+                <Label x:Name="DescricaoLabel"
+                       FontSize="13"
+                       TextColor="Gray"
+                       HorizontalTextAlignment="Center"
+                       Margin="50,20,50,0" />
+
+                <Button Text="Trocar por pontos"
+                        Clicked="OnTrocarClicked"
+                        BackgroundColor="#3FBF63"
+                        TextColor="White"
+                        FontAttributes="Bold"
+                        CornerRadius="24"
+                        HeightRequest="48"
+                        Margin="0,12,0,0" />
+
+            </VerticalStackLayout>
+
+        </ScrollView>
+
+        <!-- ================================== -->
+        <!-- BARRA INFERIOR -->
+        <!-- ================================== -->
+
+        <controls:BottomNavBar Grid.Row="1" />
+
+    </Grid>
+
 </ContentPage>

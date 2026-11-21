@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="recycleAPP.Views.Controls.ReciclagemAguardandoOverlay"
+             IsVisible="False"
+             ZIndex="100">
+
+    <Grid BackgroundColor="Transparent"
+          Padding="0">
+
+        <Border BackgroundColor="#F2F2F2"
+                Stroke="#00D52B"
+                StrokeThickness="2.5"
+                StrokeShape="RoundRectangle 24"
+                Padding="20"
+                HorizontalOptions="Fill"
+                VerticalOptions="Center">
+
+            <VerticalStackLayout Spacing="18">
+
+                <!-- ================================== -->
+                <!-- TÍTULO -->
+                <!-- ================================== -->
+
+                <Label Text="Confirmando reciclagem"
+                       FontSize="20"
+                       TextColor="#00CC32"
+                       HorizontalTextAlignment="Center"
+                       HorizontalOptions="Center"/>
+
+                <!-- ================================== -->
+                <!-- DESCRIÇÃO -->
+                <!-- ================================== -->
+
+                <Label Text="Estamos aguardando a confirmação do coletor"
+                       FontSize="18"
+                       TextColor="Black"
+                       HorizontalTextAlignment="Start"
+                       Margin="12,4,12,4"/>
+
+                <!-- ================================== -->
+                <!-- ANIMAÇÃO DE CARREGAMENTO -->
+                <!-- ================================== -->
+
+                <HorizontalStackLayout
+                    HorizontalOptions="Center"
+                    Spacing="8"
+                    Margin="0,2,0,0">
+
+                    <!-- PLÁSTICO -->
+
+                    <Border WidthRequest="40"
+                            HeightRequest="40"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 8"
+                            Padding="0">
+
+                        <Grid WidthRequest="40"
+                              HeightRequest="40">
+
+                            <Image Source="simbolo_plastico.png"
+                                   Aspect="AspectFill"
+                                   HorizontalOptions="Fill"
+                                   VerticalOptions="Fill"/>
+
+                            <Border x:Name="FiltroPlastico"
+                                    BackgroundColor="#999999"
+                                    Opacity="0.78"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 8"
+                                    InputTransparent="True"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- METAL -->
+
+                    <Border WidthRequest="40"
+                            HeightRequest="40"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 8"
+                            Padding="0">
+
+                        <Grid WidthRequest="40"
+                              HeightRequest="40">
+
+                            <Image Source="simbolo_metal.png"
+                                   Aspect="AspectFill"
+                                   HorizontalOptions="Fill"
+                                   VerticalOptions="Fill"/>
+
+                            <Border x:Name="FiltroMetal"
+                                    BackgroundColor="#999999"
+                                    Opacity="0.78"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 8"
+                                    InputTransparent="True"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- VIDRO -->
+
+                    <Border WidthRequest="40"
+                            HeightRequest="40"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 8"
+                            Padding="0">
+
+                        <Grid WidthRequest="40"
+                              HeightRequest="40">
+
+                            <Image Source="simbolo_vidro.png"
+                                   Aspect="AspectFill"
+                                   HorizontalOptions="Fill"
+                                   VerticalOptions="Fill"/>
+
+                            <Border x:Name="FiltroVidro"
+                                    BackgroundColor="#999999"
+                                    Opacity="0.78"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 8"
+                                    InputTransparent="True"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- PAPEL -->
+
+                    <Border WidthRequest="40"
+                            HeightRequest="40"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 8"
+                            Padding="0">
+
+                        <Grid WidthRequest="40"
+                              HeightRequest="40">
+
+                            <Image Source="simbolo_papel.png"
+                                   Aspect="AspectFill"
+                                   HorizontalOptions="Fill"
+                                   VerticalOptions="Fill"/>
+
+                            <Border x:Name="FiltroPapel"
+                                    BackgroundColor="#999999"
+                                    Opacity="0.78"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 8"
+                                    InputTransparent="True"/>
+                        </Grid>
+                    </Border>
+
+                </HorizontalStackLayout>
+
+                <!-- ================================== -->
+                <!-- BOTÃO CANCELAR -->
+                <!-- ================================== -->
+
+                <Button x:Name="CancelarButton"
+                        Text="Cancelar"
+                        FontSize="17"
+                        TextColor="White"
+                        BackgroundColor="#B5B5B5"
+                        CornerRadius="13"
+                        HeightRequest="46"
+                        Clicked="OnCancelarClicked"/>
+
+            </VerticalStackLayout>
+
+        </Border>
+
+    </Grid>
+
+</ContentView>
