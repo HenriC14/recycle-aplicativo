@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
+
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:controls="clr-namespace:recycleAPP.Views.Controls"
@@ -8,24 +9,300 @@
 
     <Grid RowDefinitions="*,Auto">
 
-        <VerticalStackLayout Grid.Row="0"
-                              VerticalOptions="Center"
-                              HorizontalOptions="Center"
-                              Spacing="12"
-                              Padding="24">
-            <Label Text="Inicio"
-                   FontSize="24"
-                   FontAttributes="Bold"
-                   TextColor="#1F8A3B"
-                   HorizontalOptions="Center" />
-            <Label Text="Tela ainda nao implementada (placeholder)."
-                   FontSize="14"
-                   TextColor="Black"
-                   HorizontalOptions="Center"
-                   HorizontalTextAlignment="Center" />
-        </VerticalStackLayout>
+        <ScrollView Grid.Row="0"
+                    VerticalScrollBarVisibility="Never">
+
+            <VerticalStackLayout Spacing="0">
+
+                <!-- ====================================== -->
+                <!-- CABEÇALHO -->
+                <!-- ====================================== -->
+
+                <Border StrokeThickness="0"
+                        BackgroundColor="#087B39"
+                        HeightRequest="190"
+                        Padding="20,18">
+
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0"
+                                             EndPoint="1,1">
+                            <GradientStop Color="#48B957"
+                                          Offset="0.0" />
+                            <GradientStop Color="#087B39"
+                                          Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+
+                    <Grid ColumnDefinitions="105,*,45"
+                          RowDefinitions="Auto"
+                          ColumnSpacing="12">
+
+                        <!-- FOTO DO USUÁRIO -->
+
+                        <Border Grid.Column="0"
+                                WidthRequest="96"
+                                HeightRequest="96"
+                                Stroke="White"
+                                StrokeThickness="3"
+                                StrokeShape="RoundRectangle 50"
+                                BackgroundColor="#C9F4D4"
+                                VerticalOptions="Center">
+
+                            <Image x:Name="ImagemPerfil"
+                                   Aspect="AspectFit"
+                                   WidthRequest="90"
+                                   HeightRequest="90" />
+
+                        </Border>
+
+                        <!-- TÍTULO -->
+
+                        <VerticalStackLayout Grid.Column="1"
+                                             Spacing="5"
+                                             VerticalOptions="Center">
+
+                            <Label Text="ReCycle"
+                                   TextColor="White"
+                                   FontSize="27"
+                                   FontAttributes="Bold" />
+
+                            <Label Text="recicle e inicie um novo ciclo"
+                                   TextColor="White"
+                                   FontSize="15"
+                                   LineBreakMode="WordWrap" />
+
+                        </VerticalStackLayout>
+
+                        <!-- CONFIGURAÇÕES -->
+
+                        <controls:SettingsMenu Grid.Column="2"
+                                               VerticalOptions="Start"
+                                               HorizontalOptions="End" />
+
+                        <!-- SÍMBOLO DECORATIVO -->
+
+                        <Label Grid.Column="1"
+                               Text="♻"
+                               FontSize="65"
+                               TextColor="#A9E8B2"
+                               Opacity="0.55"
+                               HorizontalOptions="End"
+                               VerticalOptions="End"
+                               Margin="0,0,0,-12" />
+
+                    </Grid>
+
+                </Border>
+
+
+                <!-- ====================================== -->
+                <!-- SALDO DE PONTOS -->
+                <!-- ====================================== -->
+
+                <Border Margin="14,-18,14,16"
+                        Padding="14,12"
+                        BackgroundColor="White"
+                        Stroke="#D8EFDC"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 25">
+
+                    <Grid ColumnDefinitions="65,*,1,Auto"
+                          ColumnSpacing="12">
+
+                        <VerticalStackLayout Grid.Column="0"
+                                             VerticalOptions="Center"
+                                             HorizontalOptions="Center"
+                                             Spacing="0">
+
+                            <Label Text="🪙"
+                                   FontSize="37"
+                                   HorizontalOptions="Center" />
+
+                            <Label Text="★"
+                                   FontSize="19"
+                                   TextColor="#3FBF63"
+                                   HorizontalOptions="Center"
+                                   Margin="0,-12,0,0" />
+
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Grid.Column="1"
+                                             VerticalOptions="Center"
+                                             Spacing="0">
+
+                            <Label Text="Seus Pontos"
+                                   FontSize="14"
+                                   TextColor="#222222" />
+
+                            <Label x:Name="PontosLabel"
+                                   Text="0"
+                                   FontSize="30"
+                                   FontAttributes="Bold"
+                                   TextColor="#101820" />
+
+                        </VerticalStackLayout>
+
+                        <BoxView Grid.Column="2"
+                                 WidthRequest="1"
+                                 HeightRequest="55"
+                                 Color="#D5E8D8"
+                                 VerticalOptions="Center" />
+
+                        <Button Grid.Column="3"
+                                Text="🎁 Ver meu&#10;histórico ›"
+                                FontSize="12"
+                                FontAttributes="Bold"
+                                TextColor="#17251A"
+                                BackgroundColor="#E4F7E5"
+                                CornerRadius="28"
+                                Padding="10,10"
+                                VerticalOptions="Center"
+                                Clicked="OnHistoricoClicked" />
+
+                    </Grid>
+
+                </Border>
+
+
+                <!-- ====================================== -->
+                <!-- PONTOS DE COLETA PRÓXIMOS -->
+                <!-- ====================================== -->
+
+                <Grid ColumnDefinitions="*,Auto"
+                      Padding="16,0,16,8">
+
+                    <Label Grid.Column="0"
+                           Text="Próximos pontos"
+                           FontSize="17"
+                           FontAttributes="Bold"
+                           TextColor="#222222"
+                           VerticalOptions="Center" />
+
+                    <Label Grid.Column="1"
+                           Text="Ver todos ›"
+                           FontSize="13"
+                           TextColor="#087B39"
+                           VerticalOptions="Center">
+
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Tapped="OnVerTodosPontosClicked" />
+                        </Label.GestureRecognizers>
+
+                    </Label>
+
+                </Grid>
+
+
+                <!-- LISTA HORIZONTAL DE PONTOS -->
+
+                <CollectionView x:Name="PontosProximosCollectionView"
+                                HeightRequest="150"
+                                ItemsLayout="HorizontalList"
+                                SelectionMode="None"
+                                HorizontalScrollBarVisibility="Never"
+                                Margin="10,0,10,16">
+
+                    <CollectionView.ItemTemplate>
+
+                        <DataTemplate>
+
+                            <Border WidthRequest="150"
+                                    Margin="3,2,5,5"
+                                    Padding="5"
+                                    BackgroundColor="White"
+                                    Stroke="#DCEDE0"
+                                    StrokeThickness="1"
+                                    StrokeShape="RoundRectangle 14">
+
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer
+                                        Tapped="OnPontoProximoTapped" />
+                                </Border.GestureRecognizers>
+
+                                <Grid RowDefinitions="78,Auto,Auto"
+                                      RowSpacing="3">
+
+                                    <!-- FOTO DO PONTO -->
+
+                                    <Border Grid.Row="0"
+                                            StrokeThickness="0"
+                                            StrokeShape="RoundRectangle 9"
+                                            BackgroundColor="#EAFBEF">
+
+                                        <Grid>
+
+                                            <Label Text="♻"
+                                                   FontSize="35"
+                                                   TextColor="#3FBF63"
+                                                   HorizontalOptions="Center"
+                                                   VerticalOptions="Center" />
+
+                                            <Image Source="{Binding Imagem}"
+                                                   Aspect="AspectFill" />
+
+                                        </Grid>
+
+                                    </Border>
+
+                                    <!-- NOME -->
+
+                                    <Label Grid.Row="1"
+                                           Text="{Binding Ponto.Nome}"
+                                           FontSize="12"
+                                           FontAttributes="Bold"
+                                           TextColor="#222222"
+                                           LineBreakMode="TailTruncation"
+                                           MaxLines="2" />
+
+                                    <!-- DISTÂNCIA -->
+
+                                    <Label Grid.Row="2"
+                                           Text="{Binding Distancia}"
+                                           FontSize="11"
+                                           TextColor="#777777" />
+
+                                </Grid>
+
+                            </Border>
+
+                        </DataTemplate>
+
+                    </CollectionView.ItemTemplate>
+
+                </CollectionView>
+
+
+                <!-- ====================================== -->
+                <!-- PUBLICAÇÕES DE RECICLAGEM -->
+                <!-- ====================================== -->
+
+                <Label Text="Reciclagens recentes"
+                       FontSize="17"
+                       FontAttributes="Bold"
+                       TextColor="#222222"
+                       Margin="16,0,16,10" />
+
+                <!--
+                    Os cards são adicionados pelo código.
+                    Cada card recebe um objeto PublicacaoReciclagem.
+                -->
+
+                <VerticalStackLayout x:Name="PublicacoesContainer"
+                                     Spacing="12"
+                                     Padding="12,0,12,18" />
+
+            </VerticalStackLayout>
+
+        </ScrollView>
+
+
+        <!-- ====================================== -->
+        <!-- NAVBAR ORIGINAL -->
+        <!-- ====================================== -->
 
         <controls:BottomNavBar Grid.Row="1" />
 
     </Grid>
+
 </ContentPage>
