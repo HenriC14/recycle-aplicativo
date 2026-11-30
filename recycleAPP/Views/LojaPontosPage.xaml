@@ -5,110 +5,311 @@
              xmlns:models="clr-namespace:recycleAPP.Models"
              xmlns:controls="clr-namespace:recycleAPP.Views.Controls"
              x:Class="recycleAPP.Views.LojaPontosPage"
-             BackgroundColor="#EAFBEF"
+             BackgroundColor="#F2FAF3"
              Shell.NavBarIsVisible="False">
 
-    <Grid RowDefinitions="Auto,*,Auto">
+    <Grid RowDefinitions="190,Auto,Auto,*,Auto">
 
-        <!-- ================================== -->
-        <!-- CABEÇALHO -->
-        <!-- ================================== -->
+        <!-- ====================================== -->
+        <!-- CABEÇALHO VERDE -->
+        <!-- ====================================== -->
 
-        <VerticalStackLayout Grid.Row="0"
-                             Padding="20,20,20,0"
-                             Spacing="10"
-                             Margin="0,0,0,12">
+        <Border Grid.Row="0"
+                StrokeThickness="0"
+                BackgroundColor="#087B39"
+                Padding="20,18">
 
-            <Grid ColumnDefinitions="Auto,*,Auto">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0"
+                                     EndPoint="1,1">
+                    <GradientStop Color="#48B957"
+                                  Offset="0.0" />
+                    <GradientStop Color="#087B39"
+                                  Offset="1.0" />
+                </LinearGradientBrush>
+            </Border.Background>
+
+            <Grid ColumnDefinitions="105,*,45"
+                  RowDefinitions="Auto,Auto"
+                  ColumnSpacing="12"
+                  RowSpacing="0">
+
+                <!-- FOTO DE PERFIL -->
 
                 <Border Grid.Column="0"
-                        StrokeShape="RoundRectangle 30"
-                        WidthRequest="90"
-                        HeightRequest="90"
+                        Grid.Row="0"
+                        Stroke="White"
+                        StrokeThickness="3"
+                        StrokeShape="RoundRectangle 50"
                         BackgroundColor="#C9F4D4"
-                        Stroke="Transparent">
+                        WidthRequest="96"
+                        HeightRequest="96"
+                        HorizontalOptions="Start"
+                        VerticalOptions="Center">
 
                     <Image x:Name="ImagemPerfil"
+                           Aspect="AspectFit"
                            WidthRequest="90"
-                           HeightRequest="90"
-                           Aspect="AspectFill" />
+                           HeightRequest="90" />
 
                 </Border>
 
-                <Label Grid.Column="1"
-                       Text="Loja de pontos"
-                       TextColor="Black"
-                       FontSize="20"
-                       FontAttributes="Bold"
-                       VerticalOptions="Center"
-                       Margin="12,0,0,0" />
+                <!-- TÍTULO -->
+
+                <VerticalStackLayout Grid.Column="1"
+                                     Grid.Row="0"
+                                     Spacing="5"
+                                     VerticalOptions="Center">
+
+                    <Label Text="Loja de Pontos"
+                           TextColor="White"
+                           FontSize="25"
+                           FontAttributes="Bold"
+                           LineBreakMode="TailTruncation" />
+
+                    <Label Text="Troque seus pontos por&#10;produtos incríveis!"
+                           TextColor="White"
+                           FontSize="15"
+                           LineBreakMode="WordWrap" />
+
+                </VerticalStackLayout>
+
+                <!-- CONFIGURAÇÕES -->
 
                 <controls:SettingsMenu Grid.Column="2"
-                                       VerticalOptions="Center" />
+                                       Grid.Row="0"
+                                       VerticalOptions="Start"
+                                       HorizontalOptions="End" />
+
+                <!-- BOTÃO VOLTAR ABAIXO DA FOTO -->
+
+                <Button Grid.Column="0"
+                        Grid.Row="1"
+                        Text="‹  Voltar"
+                        FontSize="15"
+                        FontAttributes="Bold"
+                        TextColor="White"
+                        BackgroundColor="Transparent"
+                        Padding="0"
+                        HorizontalOptions="Start"
+                        VerticalOptions="Center"
+                        Clicked="OnVoltarClicked" />
+
+                <!-- SÍMBOLO DECORATIVO -->
+
+                <Label Grid.Column="1"
+                       Grid.Row="1"
+                       Text="♻"
+                       FontSize="62"
+                       TextColor="#A9E8B2"
+                       Opacity="0.75"
+                       HorizontalOptions="End"
+                       VerticalOptions="End"
+                       Margin="0,0,5,-12" />
 
             </Grid>
 
-            <!-- BOTÃO VOLTAR E SALDO -->
+        </Border>
 
-            <HorizontalStackLayout>
 
-                <Button Text="Voltar"
-                        Clicked="OnVoltarClicked"
-                        BackgroundColor="#C9F4D4"
-                        TextColor="Black"
+        <!-- ====================================== -->
+        <!-- CARTÃO DE SALDO -->
+        <!-- ====================================== -->
+
+        <Border Grid.Row="1"
+                Margin="16,-18,16,12"
+                Padding="14,12"
+                BackgroundColor="White"
+                Stroke="#D8EFDC"
+                StrokeThickness="1"
+                StrokeShape="RoundRectangle 25">
+
+            <Grid ColumnDefinitions="65,*,1,Auto"
+                  ColumnSpacing="12">
+
+                <!-- ÍCONE DE PONTOS -->
+
+                <VerticalStackLayout Grid.Column="0"
+                                     VerticalOptions="Center"
+                                     HorizontalOptions="Center"
+                                     Spacing="0">
+
+                    <Label Text="🪙"
+                           FontSize="39"
+                           HorizontalOptions="Center" />
+
+                    <Label Text="★"
+                           FontSize="20"
+                           TextColor="#3FBF63"
+                           HorizontalOptions="Center"
+                           Margin="0,-12,0,0" />
+
+                </VerticalStackLayout>
+
+                <!-- SALDO -->
+
+                <VerticalStackLayout Grid.Column="1"
+                                     VerticalOptions="Center"
+                                     Spacing="0">
+
+                    <Label Text="Seus Pontos"
+                           FontSize="14"
+                           TextColor="#222222" />
+
+                    <Label x:Name="PontosLabel"
+                           Text="0"
+                           FontSize="30"
+                           FontAttributes="Bold"
+                           TextColor="#101820" />
+
+                </VerticalStackLayout>
+
+                <!-- DIVISÓRIA -->
+
+                <BoxView Grid.Column="2"
+                         WidthRequest="1"
+                         HeightRequest="55"
+                         Color="#D5E8D8"
+                         VerticalOptions="Center" />
+
+                <!-- ÚNICO BOTÃO DE HISTÓRICO -->
+
+                <Button Grid.Column="3"
+                        Text="🎁  Ver meu&#10;histórico  ›"
+                        FontSize="12"
                         FontAttributes="Bold"
-                        CornerRadius="20"
-                        HeightRequest="40"
-                        HorizontalOptions="Start"
-                        WidthRequest="120" />
+                        TextColor="#17251A"
+                        BackgroundColor="#E4F7E5"
+                        BorderColor="Transparent"
+                        CornerRadius="28"
+                        Padding="10,10"
+                        VerticalOptions="Center"
+                        Clicked="OnHistoricoClicked" />
 
-                <Label x:Name="PontosLabel"
-                       FontSize="16"
-                       TextColor="Black"
-                       Margin="62,0,0,0" />
+            </Grid>
+
+        </Border>
+
+
+        <!-- ====================================== -->
+        <!-- CATEGORIAS -->
+        <!-- ====================================== -->
+
+        <ScrollView Grid.Row="2"
+                    Orientation="Horizontal"
+                    HorizontalScrollBarVisibility="Never"
+                    Margin="12,0,12,12">
+
+            <HorizontalStackLayout Spacing="8"
+                                   VerticalOptions="Center">
+
+                <Button x:Name="TodosButton"
+                        Text="★  Todos"
+                        CommandParameter="Todos"
+                        Clicked="OnCategoriaClicked"
+                        BackgroundColor="#087B39"
+                        TextColor="White"
+                        FontSize="13"
+                        FontAttributes="Bold"
+                        CornerRadius="28"
+                        HeightRequest="46"
+                        Padding="18,0" />
+
+                <Button x:Name="EletronicosButton"
+                        Text="♬  Eletrônicos"
+                        CommandParameter="Eletrônicos"
+                        Clicked="OnCategoriaClicked"
+                        BackgroundColor="White"
+                        TextColor="#087B39"
+                        BorderColor="#D5E9D9"
+                        BorderWidth="1.5"
+                        FontSize="13"
+                        CornerRadius="28"
+                        HeightRequest="46"
+                        Padding="16,0" />
+
+                <Button x:Name="CasaButton"
+                        Text="⌂  Casa"
+                        CommandParameter="Casa"
+                        Clicked="OnCategoriaClicked"
+                        BackgroundColor="White"
+                        TextColor="#087B39"
+                        BorderColor="#D5E9D9"
+                        BorderWidth="1.5"
+                        FontSize="13"
+                        CornerRadius="28"
+                        HeightRequest="46"
+                        Padding="18,0" />
+
+                <Button x:Name="DiversosButton"
+                        Text="🎁  Diversos"
+                        CommandParameter="Diversos"
+                        Clicked="OnCategoriaClicked"
+                        BackgroundColor="White"
+                        TextColor="#087B39"
+                        BorderColor="#D5E9D9"
+                        BorderWidth="1.5"
+                        FontSize="13"
+                        CornerRadius="28"
+                        HeightRequest="46"
+                        Padding="16,0" />
 
             </HorizontalStackLayout>
 
-        </VerticalStackLayout>
-
-        <!-- ================================== -->
-        <!-- PRODUTOS -->
-        <!-- ================================== -->
-
-        <ScrollView Grid.Row="1"
-                    Margin="20,0,20,0">
-
-            <CollectionView x:Name="ProdutosCollectionView"
-                            Margin="0,0,0,20">
-
-                <CollectionView.ItemsLayout>
-
-                    <GridItemsLayout Orientation="Vertical"
-                                     Span="2"
-                                     VerticalItemSpacing="12"
-                                     HorizontalItemSpacing="12" />
-
-                </CollectionView.ItemsLayout>
-
-                <CollectionView.ItemTemplate>
-
-                    <DataTemplate x:DataType="models:ProdutoLoja">
-
-                        <controls:ProductCard Produto="{Binding .}" />
-
-                    </DataTemplate>
-
-                </CollectionView.ItemTemplate>
-
-            </CollectionView>
-
         </ScrollView>
 
-        <!-- ================================== -->
-        <!-- BARRA INFERIOR E RECICLAGEM -->
-        <!-- ================================== -->
 
-        <controls:BottomNavBar Grid.Row="2" />
+        <!-- ====================================== -->
+        <!-- PRODUTOS -->
+        <!-- ====================================== -->
+
+        <CollectionView x:Name="ProdutosCollectionView"
+                        Grid.Row="3"
+                        Margin="14,0,14,8"
+                        SelectionMode="None">
+
+            <CollectionView.ItemsLayout>
+
+                <GridItemsLayout Orientation="Vertical"
+                                 Span="2"
+                                 VerticalItemSpacing="12"
+                                 HorizontalItemSpacing="12" />
+
+            </CollectionView.ItemsLayout>
+
+            <CollectionView.ItemTemplate>
+
+                <DataTemplate x:DataType="models:ProdutoLoja">
+
+                    <controls:ProductCard Produto="{Binding .}" />
+
+                </DataTemplate>
+
+            </CollectionView.ItemTemplate>
+
+            <CollectionView.EmptyView>
+
+                <VerticalStackLayout VerticalOptions="Center"
+                                     HorizontalOptions="Center"
+                                     Spacing="8">
+
+                    <Label Text="Nenhum produto encontrado."
+                           FontSize="15"
+                           TextColor="#777777"
+                           HorizontalTextAlignment="Center" />
+
+                </VerticalStackLayout>
+
+            </CollectionView.EmptyView>
+
+        </CollectionView>
+
+
+        <!-- ====================================== -->
+        <!-- NAVBAR ORIGINAL -->
+        <!-- ====================================== -->
+
+        <controls:BottomNavBar Grid.Row="4" />
 
     </Grid>
 

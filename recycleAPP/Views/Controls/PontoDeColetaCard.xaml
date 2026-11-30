@@ -10,17 +10,16 @@
             BackgroundColor="White"
             Padding="6"
             Margin="0,0,0,8">
-        
+
         <Border.GestureRecognizers>
-
             <TapGestureRecognizer Tapped="OnCardTapped" />
-
         </Border.GestureRecognizers>
 
-        <Grid ColumnDefinitions="78,*"
+        <Grid ColumnDefinitions="78,*,42"
               ColumnSpacing="8">
 
-            <!-- IMAGEM / PLACEHOLDER -->
+            <!-- IMAGEM -->
+
             <Border Grid.Column="0"
                     WidthRequest="70"
                     HeightRequest="70"
@@ -38,38 +37,33 @@
 
             </Border>
 
-
             <!-- INFORMAÇÕES -->
+
             <VerticalStackLayout Grid.Column="1"
                                  Spacing="1"
                                  VerticalOptions="Center">
 
-                <!-- NOME -->
                 <Label Text="{Binding Nome}"
                        FontSize="15"
                        FontAttributes="Bold"
                        TextColor="#222222"
                        LineBreakMode="TailTruncation" />
 
-                <!-- ENDEREÇO -->
                 <Label Text="{Binding Endereco}"
                        FontSize="12"
                        TextColor="#999999"
                        LineBreakMode="TailTruncation"
                        MaxLines="1" />
 
-                <!-- HORÁRIO -->
                 <Label Text="{Binding HorarioFuncionamento}"
                        FontSize="12"
-                       TextColor="#999999"
-                       LineBreakMode="TailTruncation" />
-
+                       TextColor="#999999" />
 
                 <!-- MATERIAIS ACEITOS -->
+
                 <HorizontalStackLayout Spacing="5"
                                        Margin="0,3,0,0">
 
-                    <!-- PLÁSTICO -->
                     <Border x:Name="AceitaPlastico"
                             WidthRequest="22"
                             HeightRequest="22"
@@ -85,8 +79,6 @@
 
                     </Border>
 
-
-                    <!-- METAL -->
                     <Border x:Name="AceitaMetal"
                             WidthRequest="22"
                             HeightRequest="22"
@@ -102,8 +94,6 @@
 
                     </Border>
 
-
-                    <!-- VIDRO -->
                     <Border x:Name="AceitaVidro"
                             WidthRequest="22"
                             HeightRequest="22"
@@ -119,8 +109,6 @@
 
                     </Border>
 
-
-                    <!-- PAPEL -->
                     <Border x:Name="AceitaPapel"
                             WidthRequest="22"
                             HeightRequest="22"
@@ -139,6 +127,21 @@
                 </HorizontalStackLayout>
 
             </VerticalStackLayout>
+
+            <!-- BOTÃO FAVORITAR -->
+
+            <Button x:Name="FavoritarButton"
+                    Grid.Column="2"
+                    Text="☆"
+                    FontSize="29"
+                    TextColor="#D6A500"
+                    BackgroundColor="Transparent"
+                    Padding="0"
+                    WidthRequest="38"
+                    HeightRequest="45"
+                    VerticalOptions="Center"
+                    HorizontalOptions="Center"
+                    Clicked="OnFavoritarClicked" />
 
         </Grid>
 

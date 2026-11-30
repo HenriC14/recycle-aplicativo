@@ -176,21 +176,19 @@
 
                 </HorizontalStackLayout>
 
-                <!-- MAPA -->
+                <!-- ================================== -->
+                <!-- MAPA OPENSTREETMAP -->
+                <!-- ================================== -->
 
                 <Border StrokeShape="RoundRectangle 16"
                         Stroke="#3FBF63"
                         StrokeThickness="1"
                         BackgroundColor="#D9D9D9"
-                        HeightRequest="150">
-
-                    <Label Text="Mapa com a localizacao do ponto (em breve)"
-                           TextColor="Black"
-                           FontSize="12"
-                           HorizontalOptions="Center"
-                           VerticalOptions="Center"
-                           HorizontalTextAlignment="Center"
-                           Padding="20" />
+                        Padding="0"
+                        HeightRequest="220">
+                    
+                    <controls:MapaLeafletView
+                        x:Name="MapaColetor" />
 
                 </Border>
 

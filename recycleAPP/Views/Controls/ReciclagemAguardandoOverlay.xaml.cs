@@ -1,5 +1,6 @@
 
 using recycleAPP.Services;
+using recycleAPP.Services;
 
 namespace recycleAPP.Views.Controls;
 
@@ -80,8 +81,7 @@ public partial class ReciclagemAguardandoOverlay : ContentView
         var usuario = CurrentSession.UsuarioLogado;
 
         bool deveMostrar =
-            usuario is not null &&
-            usuario.Tipo == TipoUsuario.Reciclador &&
+            usuario is not null && usuario.Tipo == MockUserService.TipoUsuario.Reciclador &&
             ReciclagemEmAndamentoService.EstaAtivaPara(
                 usuario.Username
             );

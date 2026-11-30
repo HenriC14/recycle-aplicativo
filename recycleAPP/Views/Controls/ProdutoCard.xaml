@@ -1,49 +1,114 @@
 <?xml version="1.0" encoding="utf-8" ?>
+
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="recycleAPP.Views.Controls.ProductCard">
+             x:Class="recycleAPP.Views.Controls.ProductCard"
+             HeightRequest="265">
 
-    <Border StrokeShape="RoundRectangle 14"
-            Stroke="#3FBF63"
+    <Border Stroke="#E0EEE2"
             StrokeThickness="1"
+            StrokeShape="RoundRectangle 22"
             BackgroundColor="White"
-            Padding="10">
+            Padding="9">
 
         <Border.GestureRecognizers>
             <TapGestureRecognizer Tapped="OnCardTapped" />
         </Border.GestureRecognizers>
 
-        <VerticalStackLayout Spacing="4">
+        <Grid RowDefinitions="135,*,Auto"
+              RowSpacing="5">
 
-            <Image Source="{Binding ImagemUrl}"
-                   Aspect="AspectFill"
-                   HeightRequest="120"
-                   WidthRequest="120"
-                   HorizontalOptions="Center">
-                <Image.Clip>
-                    <RoundRectangleGeometry CornerRadius="10" Rect="0,0,110,110" />
-                </Image.Clip>
-            </Image>
+            <!-- IMAGEM DO PRODUTO -->
 
-            <Label Text="{Binding Nome}"
-                   TextColor="Black"
-                   FontSize="12"
-                   FontAttributes="Bold"
-                   LineBreakMode="TailTruncation"
-                   MaxLines="2"
-                   HorizontalTextAlignment="Center" />
+            <Image Grid.Row="0"
+                   Source="{Binding ImagemUrl}"
+                   Aspect="AspectFit"
+                   HorizontalOptions="Fill"
+                   VerticalOptions="Fill"
+                   Margin="3" />
 
-            <Label Text="{Binding Empresa}"
-                   FontSize="11"
-                   TextColor="Gray"
-                   HorizontalTextAlignment="Center" />
+            <!-- NOME E EMPRESA -->
 
-            <Label Text="{Binding CustoPontosTexto}"
-                   FontSize="12"
-                   FontAttributes="Bold"
-                   TextColor="#1F8A3B"
-                   HorizontalOptions="Center" />
+            <VerticalStackLayout Grid.Row="1"
+                                 Spacing="2"
+                                 VerticalOptions="Start">
 
-        </VerticalStackLayout>
+                <Label Text="{Binding Nome}"
+                       TextColor="#171717"
+                       FontSize="13"
+                       FontAttributes="Bold"
+                       LineBreakMode="WordWrap"
+                       MaxLines="2" />
+
+                <Label Text="{Binding Empresa}"
+                       FontSize="12"
+                       TextColor="#858585"
+                       LineBreakMode="TailTruncation" />
+
+            </VerticalStackLayout>
+
+            <!-- PREÇO E SETA -->
+
+            <Grid Grid.Row="2"
+                  ColumnDefinitions="*,38"
+                  ColumnSpacing="5">
+
+                <Border Grid.Column="0"
+                        BackgroundColor="#E6F6E7"
+                        Stroke="Transparent"
+                        StrokeShape="RoundRectangle 24"
+                        Padding="8,8"
+                        VerticalOptions="Center">
+
+                    <HorizontalStackLayout Spacing="5"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center">
+
+                        <Label Text="🍃"
+                               FontSize="16"
+                               VerticalOptions="Center" />
+
+                        <Label Text="{Binding CustoPontos}"
+                               FontSize="15"
+                               FontAttributes="Bold"
+                               TextColor="#087B39"
+                               VerticalOptions="Center" />
+
+                        <Label Text="Pontos"
+                               FontSize="11"
+                               FontAttributes="Bold"
+                               TextColor="#17251A"
+                               VerticalOptions="Center" />
+
+                    </HorizontalStackLayout>
+
+                </Border>
+
+                <!-- SETA DECORATIVA -->
+
+                <Border Grid.Column="1"
+                        WidthRequest="36"
+                        HeightRequest="36"
+                        BackgroundColor="#087B39"
+                        Stroke="Transparent"
+                        StrokeShape="RoundRectangle 18"
+                        VerticalOptions="Center"
+                        HorizontalOptions="Center">
+
+                    <Label Text="›"
+                           FontSize="30"
+                           TextColor="White"
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"
+                           Margin="0,-4,0,0" />
+
+                </Border>
+
+            </Grid>
+
+        </Grid>
+
     </Border>
+
 </ContentView>

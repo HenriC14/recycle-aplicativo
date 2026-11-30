@@ -1,6 +1,7 @@
 ﻿using recycleAPP.Views;
 using recycleAPP.Views.Controls;
 
+
 namespace recycleAPP
 {
     public partial class AppShell : Shell
@@ -26,6 +27,8 @@ namespace recycleAPP
             Routing.RegisterRoute(nameof(InicioPage), typeof(InicioPage));
             Routing.RegisterRoute(nameof(NovaReciclagemPage), typeof(NovaReciclagemPage));
             Routing.RegisterRoute(nameof(SolicitacaoReciclagemPage), typeof(SolicitacaoReciclagemPage));
+            Routing.RegisterRoute(nameof(HistoricoPontosPage), typeof(HistoricoPontosPage)
+);
 
             // ==========================================
             // SOBREPOSIÇÃO GLOBAL DA RECICLAGEM

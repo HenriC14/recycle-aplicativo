@@ -1,14 +1,15 @@
+
 using Microsoft.Maui.Controls.Shapes;
-using Microsoft.Maui.Layouts;
 using recycleAPP.Models;
 using recycleAPP.Services;
-using static recycleAPP.Services.MockUserService;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace recycleAPP.Views;
 
 public partial class PerfilColetorPage : ContentPage, IQueryAttributable
 {
-    // Usuário cujo perfil está sendo exibido
     public MockUser? UsuarioExibido { get; set; }
 
     public PerfilColetorPage()
@@ -17,7 +18,7 @@ public partial class PerfilColetorPage : ContentPage, IQueryAttributable
     }
 
     // ==========================================
-    // RECEBE USUÁRIO DA NAVEGAÇÃO
+    // RECEBER USUÁRIO PELA NAVEGAÇÃO
     // ==========================================
 
     public void ApplyQueryAttributes(
@@ -31,46 +32,22 @@ public partial class PerfilColetorPage : ContentPage, IQueryAttributable
     }
 
     // ==========================================
-    // CARREGAMENTO DO PERFIL
+    // CARREGAR PERFIL
     // ==========================================
 
     protected override void OnAppearing()
     {
         base.OnAppearing();
 
-        // Se nenhum usuário foi passado pela navegação,
-        // utiliza o usuário logado como alternativa.
         UsuarioExibido ??= CurrentSession.UsuarioLogado;
 
         var usuario = UsuarioExibido;
 
-        bool logadoComoReciclador =
-            CurrentSession.UsuarioLogado?.Tipo == TipoUsuario.Reciclador;
-
-        BarraInferior.IsVisible = logadoComoReciclador;
-        NovaReciclagemBorder.IsVisible = logadoComoReciclador;
-
         if (usuario is null)
         {
-            NomeLabel.Text = "Nenhum usuario encontrado";
-            SeguidoresLabel.Text = "0";
-            EnderecoLabel.Text = "";
-            HorarioLabel.Text = "";
-            StatusAbertoLabel.Text = "";
-            MateriaisFlexLayout.Children.Clear();
-            ImagemPerfil.Source = null;
-            AcaoPerfilButton.Text = "Seguir";
-
+            NomeLabel.Text = "Nenhum coletor encontrado";
             return;
         }
-
-        bool ehPerfilProprio =
-            CurrentSession.UsuarioLogado is not null &&
-            CurrentSession.UsuarioLogado.Username.Equals(
-                usuario.Username,
-                StringComparison.OrdinalIgnoreCase);
-
-        AtualizarEstadoRelacionamento(usuario, ehPerfilProprio);
 
         NomeLabel.Text = usuario.Nome;
 
@@ -79,502 +56,156 @@ public partial class PerfilColetorPage : ContentPage, IQueryAttributable
                 ? null
                 : usuario.ImagemDePerfil;
 
-        SeguidoresLabel.Text =
-            MockUserService.ObterQuantidadeSeguidores(
-                usuario.Username).ToString();
+        SeguidoresLabel.Text = usuario.Seguidores.ToString();
+        SeguindoLabel.Text = usuario.Seguindo.ToString();
 
-        SeguindoLabel.Text =
-            MockUserService.ObterQuantidadeSeguindo(
-                usuario.Username).ToString();
+        HorarioLabel.Text = usuario.HorarioFuncionamento;
 
-        EnderecoLabel.Text =
-            usuario.Endereco;
+        StatusAbertoLabel.Text = usuario.PontoAberto
+            ? "Aberto"
+            : "Fechado";
 
-        HorarioLabel.Text =
-            usuario.HorarioFuncionamento;
+        StatusAbertoLabel.TextColor = usuario.PontoAberto
+            ? Color.FromArgb("#278B50")
+            : Colors.Red;
 
-        StatusAbertoLabel.Text =
-            usuario.PontoAberto
-                ? "Aberto"
-                : "Fechado";
+        EnderecoLabel.Text = usuario.Endereco;
 
-        StatusAbertoLabel.TextColor =
-            usuario.PontoAberto
-                ? Color.FromArgb("#1F8A3B")
-                : Color.FromArgb("#D3302F");
+        // ======================================
+        // MAPA
+        // ======================================
 
-        MontarMateriaisAceitos(
-            usuario.MateriaisAceitos);
+        MapaColetor.MarkerTitle = usuario.Nome;
+        MapaColetor.Latitude = usuario.Latitude;
+        MapaColetor.Longitude = usuario.Longitude;
 
-        // Verifica as solicitações somente quando
-        // o coletor está visualizando o próprio perfil.
-        if (ehPerfilProprio &&
-            usuario.Tipo == TipoUsuario.Coletor)
-        {
-            VerificarSolicitacoesPendentes();
-        }
-    }
+        // ======================================
+        // MATERIAIS ACEITOS
+        // ======================================
 
-    // ==========================================
-    // MATERIAIS ACEITOS PELO COLETOR
-    // ==========================================
-
-    private void MontarMateriaisAceitos(
-        List<string> materiais)
-    {
         MateriaisFlexLayout.Children.Clear();
 
-        foreach (var material in materiais)
+        foreach (string material in usuario.MateriaisAceitos)
         {
-            var icone =
-                MaterialIconHelper.ObterIcone(material);
-
-            if (string.IsNullOrEmpty(icone))
-                continue;
+            var imagem = MaterialIconHelper.ObterIcone(material);
 
             var item = new VerticalStackLayout
             {
                 Spacing = 4,
-                Margin = new Thickness(0, 0, 14, 10),
-                HorizontalOptions = LayoutOptions.Center,
-
-                Children =
-                {
-                    new Image
-                    {
-                        Source = icone,
-                        WidthRequest = 48,
-                        HeightRequest = 48,
-                        Aspect = Aspect.AspectFill,
-
-                        Clip =
-                            new Microsoft.Maui.Controls.Shapes
-                                .RoundRectangleGeometry
-                            {
-                                CornerRadius = 10,
-                                Rect = new Rect(0, 0, 48, 48)
-                            }
-                    },
-
-                    new Label
-                    {
-                        Text = material,
-                        TextColor = Colors.Black,
-                        FontSize = 12,
-                        HorizontalOptions =
-                            LayoutOptions.Center
-                    }
-                }
+                WidthRequest = 65,
+                HorizontalOptions = LayoutOptions.Center
             };
+
+            if (!string.IsNullOrWhiteSpace(imagem))
+            {
+                item.Children.Add(new Image
+                {
+                    Source = imagem,
+                    HeightRequest = 35,
+                    WidthRequest = 35,
+                    Aspect = Aspect.AspectFit,
+                    HorizontalOptions = LayoutOptions.Center
+                });
+            }
+
+            item.Children.Add(new Label
+            {
+                Text = material,
+                FontSize = 11,
+                TextColor = Colors.Black,
+                HorizontalTextAlignment = TextAlignment.Center
+            });
 
             MateriaisFlexLayout.Children.Add(item);
         }
-    }
 
-    // ==========================================
-    // VERIFICAR SOLICITAÇÕES DO COLETOR
-    // ==========================================
+        // ======================================
+        // BOTÕES DE AÇÃO
+        // ======================================
 
-    private void VerificarSolicitacoesPendentes()
-    {
-        var coletor = CurrentSession.UsuarioLogado;
+        bool ehPerfilProprio =
+            CurrentSession.UsuarioLogado is not null &&
+            CurrentSession.UsuarioLogado.Username.Equals(
+                usuario.Username,
+                StringComparison.OrdinalIgnoreCase);
 
-        if (coletor is null ||
-            coletor.Tipo != TipoUsuario.Coletor)
-            return;
+        NovaReciclagemBorder.IsVisible =
+            !ehPerfilProprio &&
+            CurrentSession.UsuarioLogado?.Tipo ==
+            MockUserService.TipoUsuario.Reciclador;
 
-        // Evita abrir novamente durante o mesmo login.
-        if (CurrentSession.NotificacoesColetorVerificadas)
-            return;
+        AcaoPerfilButton.Text = ehPerfilProprio
+            ? "Editar perfil"
+            : "Seguir";
 
-        CurrentSession.NotificacoesColetorVerificadas = true;
+        // ======================================
+        // NOTIFICAÇÕES DO COLETOR
+        // ======================================
 
-        // Busca somente solicitações destinadas
-        // ao coletor que está logado.
-        var solicitacoes = MockUserService.Solicitacoes
-            .Where(s =>
-                s.ColetorUsername.Equals(
-                    coletor.Username,
-                    StringComparison.OrdinalIgnoreCase))
-            .OrderBy(s => s.DataCriacao)
-            .ToList();
-
-        if (solicitacoes.Count == 0)
-            return;
-
-        // Limpa notificações anteriores da interface.
-        SolicitacoesStack.Children.Clear();
-
-        // Cria um cartão para cada solicitação.
-        foreach (var solicitacao in solicitacoes)
+        if (usuario.Tipo == MockUserService.TipoUsuario.Coletor &&
+            ehPerfilProprio &&
+            !CurrentSession.NotificacoesColetorVerificadas)
         {
-            var card = CriarCardSolicitacao(solicitacao);
+            CurrentSession.NotificacoesColetorVerificadas = true;
 
-            SolicitacoesStack.Children.Add(card);
+            MostrarSolicitacoes();
         }
-
-        // Atualiza a quantidade de solicitações.
-        NotificacaoQuantidadeLabel.Text =
-            solicitacoes.Count == 1
-                ? "Você recebeu 1 nova solicitação."
-                : $"Você recebeu {solicitacoes.Count} novas solicitações.";
-
-        // Exibe a notificação sobreposta.
-        NotificacaoOverlay.IsVisible = true;
     }
 
     // ==========================================
-    // CRIAR CARTÃO DA SOLICITAÇÃO
+    // BOTÃO DE AÇÃO DO PERFIL
     // ==========================================
 
-    private Border CriarCardSolicitacao(
-        SolicitacaoReciclagem solicitacao)
-    {
-        var conteudo = new VerticalStackLayout
-        {
-            Spacing = 10
-        };
-
-        // --------------------------------------
-        // FOTO E NOME DO RECICLADOR
-        // --------------------------------------
-
-        var imagem = new Image
-        {
-            WidthRequest = 58,
-            HeightRequest = 58,
-            Aspect = Aspect.AspectFill
-        };
-
-        if (!string.IsNullOrWhiteSpace(
-            solicitacao.RecicladorImagem))
-        {
-            imagem.Source = ImageSource.FromFile(
-                solicitacao.RecicladorImagem
-            );
-        }
-
-        var imagemBorder = new Border
-        {
-            WidthRequest = 58,
-            HeightRequest = 58,
-            Stroke = Colors.Transparent,
-            StrokeShape = new RoundRectangle
-            {
-                CornerRadius = 40
-            },
-            Content = imagem
-        };
-
-        var nomeReciclador = new Label
-        {
-            Text = solicitacao.RecicladorNome,
-            TextColor = Colors.Black,
-            FontSize = 17,
-            FontAttributes = FontAttributes.Bold,
-            VerticalOptions = LayoutOptions.Center
-        };
-
-        var identificacao = new HorizontalStackLayout
-        {
-            Spacing = 12,
-            VerticalOptions = LayoutOptions.Center,
-            Children =
-            {
-                imagemBorder,
-                nomeReciclador
-            }
-        };
-
-        conteudo.Children.Add(identificacao);
-
-        // --------------------------------------
-        // MATERIAIS SELECIONADOS
-        // --------------------------------------
-
-        conteudo.Children.Add(
-            CriarTitulo("Materiais selecionados")
-        );
-
-        var materiaisLayout = new FlexLayout
-        {
-            Direction = FlexDirection.Row,
-            Wrap = FlexWrap.Wrap,
-            JustifyContent = FlexJustify.Start
-        };
-
-        foreach (var material in solicitacao.Materiais)
-        {
-            materiaisLayout.Children.Add(
-                CriarMaterialChip(material)
-            );
-        }
-
-        conteudo.Children.Add(materiaisLayout);
-
-        // --------------------------------------
-        // RESPOSTA DA PRIMEIRA PERGUNTA
-        // --------------------------------------
-
-        conteudo.Children.Add(
-            CriarResposta(
-                "Peso estimado da coleta",
-                solicitacao.PesoEstimado
-            )
-        );
-
-        // --------------------------------------
-        // RESPOSTAS DA SEGUNDA PERGUNTA
-        // --------------------------------------
-
-        string volumeTexto =
-            solicitacao.Volume.Count > 0
-                ? string.Join(
-                    Environment.NewLine,
-                    solicitacao.Volume.Select(v => "• " + v)
-                )
-                : "Não informado";
-
-        conteudo.Children.Add(
-            CriarResposta(
-                "Volume da coleta",
-                volumeTexto
-            )
-        );
-
-        // --------------------------------------
-        // RESPOSTA DA TERCEIRA PERGUNTA
-        // --------------------------------------
-
-        conteudo.Children.Add(
-            CriarResposta(
-                "Estado do material",
-                solicitacao.EstadoMaterial
-            )
-        );
-
-        // --------------------------------------
-        // BOTÕES ACEITAR E RECUSAR
-        // --------------------------------------
-
-        var botaoRecusar = new Button
-        {
-            Text = "Recusar",
-            BackgroundColor = Color.FromArgb("#AAAAAA"),
-            TextColor = Colors.White,
-            CornerRadius = 12,
-            FontSize = 15,
-            FontAttributes = FontAttributes.Bold,
-            HeightRequest = 44,
-            HorizontalOptions = LayoutOptions.Fill
-        };
-
-        botaoRecusar.Clicked += OnAcaoSolicitacaoFuturaClicked;
-
-        var botaoAceitar = new Button
-        {
-            Text = "Aceitar",
-            BackgroundColor = Color.FromArgb("#28C85A"),
-            TextColor = Colors.White,
-            CornerRadius = 12,
-            FontSize = 15,
-            FontAttributes = FontAttributes.Bold,
-            HeightRequest = 44,
-            HorizontalOptions = LayoutOptions.Fill
-        };
-
-        botaoAceitar.Clicked += OnAcaoSolicitacaoFuturaClicked;
-
-        var botoes = new Grid
-        {
-            ColumnDefinitions =
-            {
-                new ColumnDefinition(GridLength.Star),
-                new ColumnDefinition(GridLength.Star)
-            },
-            ColumnSpacing = 8,
-            Children =
-            {
-                botaoRecusar,
-                botaoAceitar
-            }
-        };
-
-        Grid.SetColumn(botaoRecusar, 0);
-        Grid.SetColumn(botaoAceitar, 1);
-
-        conteudo.Children.Add(botoes);
-
-        // --------------------------------------
-        // BORDA DO CARTÃO
-        // --------------------------------------
-
-        return new Border
-        {
-            BackgroundColor = Colors.White,
-            Stroke = Color.FromArgb("#D0E8D6"),
-            StrokeThickness = 1,
-            StrokeShape = new RoundRectangle
-            {
-                CornerRadius = 14
-            },
-            Padding = 12,
-            Content = conteudo
-        };
-    }
-
-    // ==========================================
-    // CRIAR TÍTULO DE UMA SEÇÃO
-    // ==========================================
-
-    private Label CriarTitulo(string texto)
-    {
-        return new Label
-        {
-            Text = texto,
-            TextColor = Colors.Black,
-            FontSize = 14,
-            FontAttributes = FontAttributes.Bold
-        };
-    }
-
-    // ==========================================
-    // CRIAR RESPOSTA DE UMA PERGUNTA
-    // ==========================================
-
-    private VerticalStackLayout CriarResposta(
-        string pergunta,
-        string resposta)
-    {
-        var layout = new VerticalStackLayout
-        {
-            Spacing = 3
-        };
-
-        layout.Children.Add(
-            CriarTitulo(pergunta)
-        );
-
-        layout.Children.Add(
-            new Label
-            {
-                Text = string.IsNullOrWhiteSpace(resposta)
-                    ? "Não informado"
-                    : resposta,
-
-                TextColor = Color.FromArgb("#444444"),
-                FontSize = 13,
-                LineBreakMode = LineBreakMode.WordWrap
-            }
-        );
-
-        return layout;
-    }
-
-    // ==========================================
-    // CRIAR IDENTIFICAÇÃO VISUAL DO MATERIAL
-    // ==========================================
-
-    private Border CriarMaterialChip(string material)
-    {
-        string nome = material;
-
-        Color fundo;
-        Color texto;
-
-        switch (material.ToLowerInvariant())
-        {
-            case "plastico":
-            case "plástico":
-                nome = "♻ Plástico";
-                fundo = Color.FromArgb("#F9DADA");
-                texto = Color.FromArgb("#B52626");
-                break;
-
-            case "metal":
-                nome = "♻ Metal";
-                fundo = Color.FromArgb("#FFF0B8");
-                texto = Color.FromArgb("#8A6810");
-                break;
-
-            case "vidro":
-                nome = "♻ Vidro";
-                fundo = Color.FromArgb("#D5F5D9");
-                texto = Color.FromArgb("#197B38");
-                break;
-
-            case "papel":
-                nome = "♻ Papel";
-                fundo = Color.FromArgb("#D9EDFF");
-                texto = Color.FromArgb("#1976B9");
-                break;
-
-            default:
-                fundo = Color.FromArgb("#E5E5E5");
-                texto = Colors.Black;
-                break;
-        }
-
-        return new Border
-        {
-            BackgroundColor = fundo,
-            Stroke = Colors.Transparent,
-            StrokeShape = new RoundRectangle
-            {
-                CornerRadius = 10
-            },
-            Padding = new Thickness(10, 6),
-            Margin = new Thickness(0, 0, 6, 6),
-
-            Content = new Label
-            {
-                Text = nome,
-                TextColor = texto,
-                FontSize = 12,
-                FontAttributes = FontAttributes.Bold
-            }
-        };
-    }
-
-    // ==========================================
-    // BOTÕES PROVISÓRIOS
-    // ==========================================
-
-    private async void OnAcaoSolicitacaoFuturaClicked(
+    private async void OnAcaoPerfilClicked(
         object sender,
         EventArgs e)
     {
+        var usuario = UsuarioExibido;
+
+        if (usuario is null)
+            return;
+
+        bool ehPerfilProprio =
+            CurrentSession.UsuarioLogado is not null &&
+            CurrentSession.UsuarioLogado.Username.Equals(
+                usuario.Username,
+                StringComparison.OrdinalIgnoreCase);
+
+        if (ehPerfilProprio)
+        {
+            await DisplayAlert(
+                "Editar perfil",
+                "A edição do perfil ainda será implementada.",
+                "OK"
+            );
+
+            return;
+        }
+
         await DisplayAlert(
-            "Funcionalidade futura",
-            "A opção de aceitar ou recusar solicitações será implementada posteriormente.",
+            "Seguir",
+            "A funcionalidade de seguir será implementada.",
             "OK"
         );
     }
 
     // ==========================================
-    // FECHAR NOTIFICAÇÃO
-    // ==========================================
-
-    private void OnFecharNotificacoesClicked(
-        object sender,
-        EventArgs e)
-    {
-        NotificacaoOverlay.IsVisible = false;
-    }
-
-    // ==========================================
-    // ABRIR TELA DE SOLICITAÇÃO DE RECICLAGEM
+    // NOVA SOLICITAÇÃO DE RECICLAGEM
     // ==========================================
 
     private async void OnNovaReciclagemTapped(
         object sender,
-        EventArgs e)
+        TappedEventArgs e)
     {
         if (UsuarioExibido is null)
+            return;
+
+        if (CurrentSession.UsuarioLogado?.Tipo !=
+            MockUserService.TipoUsuario.Reciclador)
         {
             await DisplayAlert(
-                "Solicitação",
-                "Não foi possível identificar este coletor.",
+                "Atenção",
+                "Entre como reciclador para solicitar uma coleta.",
                 "OK"
             );
 
@@ -593,145 +224,207 @@ public partial class PerfilColetorPage : ContentPage, IQueryAttributable
     }
 
     // ==========================================
-    // BOTÃO DE AÇÃO DO PERFIL
+    // MOSTRAR SOLICITAÇÕES RECEBIDAS
     // ==========================================
 
-
-    // ==========================================
-    // BOTÃO SEGUIR / NÃO SEGUIR
-    // ==========================================
-
-    private async void OnAcaoPerfilClicked(
-        object sender,
-        EventArgs e)
+    private void MostrarSolicitacoes()
     {
-        var usuario = UsuarioExibido;
-        var usuarioLogado = CurrentSession.UsuarioLogado;
+        var usuario = CurrentSession.UsuarioLogado;
 
         if (usuario is null)
             return;
 
-        bool ehPerfilProprio =
-            usuarioLogado is not null &&
-            usuarioLogado.Username.Equals(
-                usuario.Username,
-                StringComparison.OrdinalIgnoreCase);
+        var solicitacoes = MockUserService.Solicitacoes
+            .Where(s =>
+                s.ColetorUsername.Equals(
+                    usuario.Username,
+                    StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(s => s.DataCriacao)
+            .ToList();
 
-        if (ehPerfilProprio)
-        {
-            await DisplayAlert(
-                "Editar perfil",
-                "Tela de edicao de perfil ainda nao implementada.",
-                "OK"
-            );
-
+        if (solicitacoes.Count == 0)
             return;
-        }
 
-        if (usuarioLogado is null)
+        SolicitacoesStack.Children.Clear();
+
+        NotificacaoQuantidadeLabel.Text =
+            solicitacoes.Count == 1
+                ? "Você recebeu 1 solicitação."
+                : $"Você recebeu {solicitacoes.Count} solicitações.";
+
+        foreach (var solicitacao in solicitacoes)
         {
-            await DisplayAlert(
-                "Entrar na conta",
-                "Voce precisa estar logado para seguir outra conta.",
-                "OK"
+            SolicitacoesStack.Children.Add(
+                CriarCardSolicitacao(solicitacao)
             );
-
-            return;
         }
 
-        bool jaEstaSeguindo = MockUserService.EstaSeguindo(
-            usuarioLogado.Username,
-            usuario.Username);
-
-        if (jaEstaSeguindo)
-        {
-            await MockUserService.DeixarDeSeguirUsuarioAsync(
-                usuarioLogado.Username,
-                usuario.Username);
-        }
-        else
-        {
-            await MockUserService.SeguirUsuarioAsync(
-                usuarioLogado.Username,
-                usuario.Username);
-        }
-
-        AtualizarEstadoRelacionamento(
-            usuario,
-            ehPerfilProprio: false
-        );
-
-        SeguidoresLabel.Text =
-            MockUserService.ObterQuantidadeSeguidores(
-                usuario.Username).ToString();
-
-        SeguindoLabel.Text =
-            MockUserService.ObterQuantidadeSeguindo(
-                usuario.Username).ToString();
+        NotificacaoOverlay.IsVisible = true;
     }
 
     // ==========================================
-    // ATUALIZAR ESTADO DO RELACIONAMENTO
+    // CRIAR CARD DA SOLICITAÇÃO
     // ==========================================
 
-    private void AtualizarEstadoRelacionamento(
-        MockUser usuario,
-        bool ehPerfilProprio)
+    private View CriarCardSolicitacao(
+        SolicitacaoReciclagem solicitacao)
     {
-        if (ehPerfilProprio)
+        var conteudo = new VerticalStackLayout
         {
-            AcaoPerfilButton.Text = "Editar perfil";
+            Spacing = 8
+        };
 
-            AcaoPerfilButton.BackgroundColor =
-                Color.FromArgb("#3FBF63");
+        // Dados do reciclador
 
-            AcaoPerfilButton.IsEnabled = true;
-
-            return;
-        }
-
-        var usuarioLogado = CurrentSession.UsuarioLogado;
-
-        bool estaSeguindo =
-            usuarioLogado is not null &&
-            MockUserService.EstaSeguindo(
-                usuarioLogado.Username,
-                usuario.Username);
-
-        if (estaSeguindo)
+        var cabecalho = new HorizontalStackLayout
         {
-            AcaoPerfilButton.Text = "Não seguir";
+            Spacing = 10
+        };
 
-            AcaoPerfilButton.BackgroundColor =
-                Color.FromArgb("#AAAAAA");
-        }
-        else
+        cabecalho.Children.Add(new Image
         {
-            AcaoPerfilButton.Text = "Seguir";
+            Source = string.IsNullOrWhiteSpace(solicitacao.RecicladorImagem)
+                ? null
+                : solicitacao.RecicladorImagem,
+            WidthRequest = 48,
+            HeightRequest = 48,
+            Aspect = Aspect.AspectFill
+        });
 
-            AcaoPerfilButton.BackgroundColor =
-                Color.FromArgb("#3FBF63");
-        }
+        cabecalho.Children.Add(new Label
+        {
+            Text = solicitacao.RecicladorNome,
+            FontSize = 15,
+            FontAttributes = FontAttributes.Bold,
+            TextColor = Colors.Black,
+            VerticalOptions = LayoutOptions.Center
+        });
 
-        AcaoPerfilButton.IsEnabled =
-            usuarioLogado is not null;
+        conteudo.Children.Add(cabecalho);
+
+        // Materiais
+
+        conteudo.Children.Add(new Label
+        {
+            Text = "Materiais: " +
+                   string.Join(", ", solicitacao.Materiais),
+            TextColor = Colors.Black,
+            FontSize = 13
+        });
+
+        // Peso
+
+        conteudo.Children.Add(new Label
+        {
+            Text = "Peso estimado: " + solicitacao.PesoEstimado,
+            TextColor = Colors.Black,
+            FontSize = 13
+        });
+
+        // Volume
+
+        conteudo.Children.Add(new Label
+        {
+            Text = "Volume:\n" +
+                   string.Join("\n", solicitacao.Volume),
+            TextColor = Colors.Black,
+            FontSize = 13
+        });
+
+        // Estado do material
+
+        conteudo.Children.Add(new Label
+        {
+            Text = "Estado do material: " +
+                   solicitacao.EstadoMaterial,
+            TextColor = Colors.Black,
+            FontSize = 13
+        });
+
+        // Data
+
+        conteudo.Children.Add(new Label
+        {
+            Text = solicitacao.DataCriacao.ToString("dd/MM/yyyy HH:mm"),
+            TextColor = Colors.Gray,
+            FontSize = 11
+        });
+
+        // Botões
+
+        var botoes = new Grid
+        {
+            ColumnDefinitions =
+            {
+                new ColumnDefinition(GridLength.Star),
+                new ColumnDefinition(GridLength.Star)
+            },
+            ColumnSpacing = 8
+        };
+
+        var cancelarButton = new Button
+        {
+            Text = "Cancelar",
+            BackgroundColor = Color.FromArgb("#AAAAAA"),
+            TextColor = Colors.White,
+            CornerRadius = 10,
+            FontSize = 12
+        };
+
+        cancelarButton.Clicked += async (s, e) =>
+        {
+            await DisplayAlert(
+                "Cancelar solicitação",
+                "A funcionalidade de cancelamento será implementada.",
+                "OK"
+            );
+        };
+
+        var aceitarButton = new Button
+        {
+            Text = "Aceitar",
+            BackgroundColor = Color.FromArgb("#278B50"),
+            TextColor = Colors.White,
+            CornerRadius = 10,
+            FontSize = 12
+        };
+
+        aceitarButton.Clicked += async (s, e) =>
+        {
+            await DisplayAlert(
+                "Aceitar solicitação",
+                "A confirmação e o aceite da reciclagem serão implementados futuramente.",
+                "OK"
+            );
+        };
+
+        botoes.Add(cancelarButton, 0, 0);
+        botoes.Add(aceitarButton, 1, 0);
+
+        conteudo.Children.Add(botoes);
+
+        return new Border
+        {
+            BackgroundColor = Colors.White,
+            Stroke = Color.FromArgb("#D0E8D7"),
+            StrokeThickness = 1,
+            StrokeShape = new RoundRectangle
+            {
+                CornerRadius = 12
+            },
+            Padding = 12,
+            Content = conteudo
+        };
     }
 
-
     // ==========================================
-    // SAIR DA CONTA
+    // FECHAR NOTIFICAÇÕES
     // ==========================================
 
-    private async void OnLogoutClicked(
+    private void OnFecharNotificacoesClicked(
         object sender,
         EventArgs e)
     {
-        CurrentSession.UsuarioLogado = null;
-
-        CurrentSession.NotificacoesColetorVerificadas = false;
-
-        await Shell.Current.GoToAsync(
-            nameof(SelecionarTipoPage)
-        );
+        NotificacaoOverlay.IsVisible = false;
     }
 }

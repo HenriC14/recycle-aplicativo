@@ -1,3 +1,4 @@
+
 using System.Collections.ObjectModel;
 using recycleAPP.Services;
 
@@ -5,70 +6,92 @@ namespace recycleAPP.Views;
 
 public partial class NovaReciclagemPage : ContentPage
 {
-    // Serviço que fornece os dados dos coletores
     private readonly MockUserService _mockService = new();
 
-    // Guarda TODOS os pontos de coleta
     private List<MockUser> _todosOsPontos = new();
 
-    // Guarda os materiais atualmente selecionados nos filtros
     private readonly HashSet<string> _filtrosSelecionados =
         new(StringComparer.OrdinalIgnoreCase);
 
-    // Lista que está ligada à CollectionView
     public ObservableCollection<MockUser> PontosFiltrados { get; set; }
         = new();
+
+    private string _termoPesquisa = string.Empty;
 
     public NovaReciclagemPage()
     {
         InitializeComponent();
 
-        // Define o BindingContext para que o XAML
-        // consiga acessar PontosFiltrados
         BindingContext = this;
     }
+
+    // ==========================================
+    // APARECER NA TELA
+    // ==========================================
 
     protected override async void OnAppearing()
     {
         base.OnAppearing();
 
-        // Carrega os pontos apenas se ainda não foram carregados
+        MockUserService.FavoritosAlterados -= OnFavoritosAlterados;
+        MockUserService.FavoritosAlterados += OnFavoritosAlterados;
+
         if (_todosOsPontos.Count == 0)
         {
             await CarregarPontosAsync();
         }
+        else
+        {
+            AplicarFiltro();
+        }
     }
+
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+
+        MockUserService.FavoritosAlterados -= OnFavoritosAlterados;
+    }
+
+    // ==========================================
+    // CARREGAR PONTOS DE COLETA
+    // ==========================================
 
     private async Task CarregarPontosAsync()
     {
-        // Busca todos os coletores do Mock
         _todosOsPontos = await _mockService.GetPontosColetaAsync();
 
-        // Inicialmente, mostra todos
-        PontosFiltrados.Clear();
-
-        foreach (var ponto in _todosOsPontos)
-        {
-            PontosFiltrados.Add(ponto);
-        }
+        AplicarFiltro();
     }
+
+    // ==========================================
+    // PESQUISA EM TEMPO REAL
+    // ==========================================
+
+    private void OnPesquisaTextChanged(
+        object sender,
+        TextChangedEventArgs e)
+    {
+        _termoPesquisa = e.NewTextValue?.Trim() ?? string.Empty;
+
+        AplicarFiltro();
+    }
+
+    // ==========================================
+    // FILTROS DE MATERIAIS
+    // ==========================================
 
     private void OnFiltroClicked(object sender, EventArgs e)
     {
         if (sender is not Button button)
             return;
 
-        // Obtém o material definido no CommandParameter
-        string material = button.CommandParameter?.ToString() ?? string.Empty;
+        string material =
+            button.CommandParameter?.ToString() ?? string.Empty;
 
         if (string.IsNullOrWhiteSpace(material))
             return;
 
-        // Se o filtro já estiver selecionado,
-        // remove.
-        //
-        // Se não estiver selecionado,
-        // adiciona.
         if (_filtrosSelecionados.Contains(material))
         {
             _filtrosSelecionados.Remove(material);
@@ -78,52 +101,53 @@ public partial class NovaReciclagemPage : ContentPage
             _filtrosSelecionados.Add(material);
         }
 
-        // Aplica os filtros
         AplicarFiltro();
 
-        // Atualiza visualmente os botões
         AtualizarBotoes();
     }
 
+    // ==========================================
+    // APLICAR PESQUISA E FILTROS
+    // ==========================================
+
     private void AplicarFiltro()
     {
-        // Se nenhum filtro estiver selecionado,
-        // mostra todos os coletores novamente.
-        if (_filtrosSelecionados.Count == 0)
-        {
-            PontosFiltrados.Clear();
+        string usuarioAtual =
+            CurrentSession.UsuarioLogado?.Username ?? string.Empty;
 
-            foreach (var ponto in _todosOsPontos)
-            {
-                PontosFiltrados.Add(ponto);
-            }
-
-            return;
-        }
-
-        // Filtragem EXATA
         var resultado = _todosOsPontos
+
+            // Primeiro respeita os filtros de materiais.
+            .Where(AtendeFiltrosSelecionados)
+
+            // Depois pesquisa pelo nome.
+            // Favoritos não desaparecem por causa da pesquisa.
             .Where(ponto =>
             {
-                // Transforma os materiais aceitos pelo coletor
-                // em HashSet para poder comparar os conjuntos.
-                var materiaisDoColetor =
-                    ponto.MateriaisAceitos
-                        .ToHashSet(StringComparer.OrdinalIgnoreCase);
+                bool favorito =
+                    !string.IsNullOrWhiteSpace(usuarioAtual) &&
+                    MockUserService.EstaFavorito(
+                        usuarioAtual,
+                        ponto.Username);
 
-                // SetEquals significa:
-                //
-                // "Os materiais do coletor são exatamente
-                // iguais aos materiais selecionados?"
-                //
-                // Não pode faltar nenhum.
-                // Não pode sobrar nenhum.
-                return materiaisDoColetor.SetEquals(
-                    _filtrosSelecionados);
+                bool correspondePesquisa =
+                    string.IsNullOrWhiteSpace(_termoPesquisa) ||
+                    ponto.Nome.Contains(
+                        _termoPesquisa,
+                        StringComparison.OrdinalIgnoreCase);
+
+                return favorito || correspondePesquisa;
             })
+
+            // Favoritos aparecem primeiro.
+            .OrderByDescending(ponto =>
+                !string.IsNullOrWhiteSpace(usuarioAtual) &&
+                MockUserService.EstaFavorito(
+                    usuarioAtual,
+                    ponto.Username))
+
             .ToList();
 
-        // Atualiza a CollectionView
         PontosFiltrados.Clear();
 
         foreach (var ponto in resultado)
@@ -132,49 +156,68 @@ public partial class NovaReciclagemPage : ContentPage
         }
     }
 
+    // ==========================================
+    // VERIFICAR FILTROS SELECIONADOS
+    // ==========================================
+
+    private bool AtendeFiltrosSelecionados(MockUser ponto)
+    {
+        if (_filtrosSelecionados.Count == 0)
+            return true;
+
+        var materiaisDoColetor =
+            ponto.MateriaisAceitos.ToHashSet(
+                StringComparer.OrdinalIgnoreCase);
+
+        // Os materiais devem ser exatamente iguais
+        // aos selecionados pelo usuário.
+        return materiaisDoColetor.SetEquals(
+            _filtrosSelecionados);
+    }
+
+    // ==========================================
+    // ATUALIZAR LISTA QUANDO FAVORITAR
+    // ==========================================
+
+    private void OnFavoritosAlterados()
+    {
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            AplicarFiltro();
+        });
+    }
+
+    // ==========================================
+    // ATUALIZAR APARÊNCIA DOS FILTROS
+    // ==========================================
+
     private void AtualizarBotoes()
     {
-        AtualizarBotao(
-            PlasticoButton,
-            "Plastico",
-            "#696969");
-
-        AtualizarBotao(
-            MetalButton,
-            "Metal",
-            "#696969");
-
-        AtualizarBotao(
-            VidroButton,
-            "Vidro",
-            "#696969");
-
-        AtualizarBotao(
-            PapelButton,
-            "Papel",
-            "#696969");
+        AtualizarBotao(PlasticoButton, "Plastico");
+        AtualizarBotao(MetalButton, "Metal");
+        AtualizarBotao(VidroButton, "Vidro");
+        AtualizarBotao(PapelButton, "Papel");
     }
 
     private void AtualizarBotao(
         Button button,
-        string material,
-        string corOriginal)
+        string material)
     {
         bool selecionado =
             _filtrosSelecionados.Contains(material);
 
         if (selecionado)
         {
-            // Quando selecionado, deixa o botão verde
-            // para indicar que o filtro está ativo.
-            button.BackgroundColor = Color.FromArgb("#3FBF63");
+            button.BackgroundColor =
+                Color.FromArgb("#3FBF63");
+
             button.TextColor = Colors.White;
         }
         else
         {
-            // Quando não selecionado, volta para
-            // a cor original.
-            button.BackgroundColor = Color.FromArgb(corOriginal);
+            button.BackgroundColor =
+                Color.FromArgb("#696969");
+
             button.TextColor = Colors.White;
         }
     }

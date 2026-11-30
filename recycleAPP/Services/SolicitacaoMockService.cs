@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿
+using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace recycleAPP.Services;
@@ -21,8 +23,8 @@ public static class SolicitacaoMockService
         MockUser reciclador,
         MockUser coletor)
     {
-        if (reciclador.Tipo != TipoUsuario.Reciclador ||
-            coletor.Tipo != TipoUsuario.Coletor)
+        if (reciclador.Tipo != MockUserService.TipoUsuario.Reciclador ||
+            coletor.Tipo != MockUserService.TipoUsuario.Coletor)
         {
             return;
         }

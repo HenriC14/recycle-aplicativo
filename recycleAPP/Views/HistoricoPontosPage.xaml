@@ -1,0 +1,293 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:recycleAPP.Models"
+             x:Class="recycleAPP.Views.HistoricoPontosPage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#F1FAF2">
+
+    <Grid RowDefinitions="Auto,Auto,*">
+
+        <!-- ====================================== -->
+        <!-- CABEÇALHO -->
+        <!-- ====================================== -->
+
+        <Grid Grid.Row="0"
+              BackgroundColor="#087B39"
+              Padding="16,18"
+              ColumnDefinitions="45,*">
+
+            <Button Grid.Column="0"
+                    Text="‹"
+                    FontSize="32"
+                    TextColor="White"
+                    BackgroundColor="Transparent"
+                    Padding="0"
+                    WidthRequest="42"
+                    HeightRequest="42"
+                    Clicked="OnVoltarClicked" />
+
+            <VerticalStackLayout Grid.Column="1"
+                                 VerticalOptions="Center"
+                                 Spacing="2">
+
+                <Label Text="Histórico de Pontos"
+                       FontSize="21"
+                       FontAttributes="Bold"
+                       TextColor="White" />
+
+                <Label Text="Acompanhe suas movimentações"
+                       FontSize="13"
+                       TextColor="#E0F5E4" />
+
+            </VerticalStackLayout>
+
+        </Grid>
+
+
+        <!-- ====================================== -->
+        <!-- RESUMO DO SALDO -->
+        <!-- ====================================== -->
+
+        <VerticalStackLayout Grid.Row="1"
+                             Margin="15,15,15,10"
+                             Spacing="12">
+
+            <!-- SALDO ATUAL -->
+
+            <Border BackgroundColor="White"
+                    Stroke="#D9EFDE"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 20"
+                    Padding="17">
+
+                <VerticalStackLayout Spacing="4">
+
+                    <Label Text="Saldo atual"
+                           FontSize="14"
+                           TextColor="#777777" />
+
+                    <HorizontalStackLayout Spacing="8">
+
+                        <Label Text="🪙"
+                               FontSize="29"
+                               VerticalOptions="Center" />
+
+                        <Label x:Name="SaldoAtualLabel"
+                               Text="1.000"
+                               FontSize="34"
+                               FontAttributes="Bold"
+                               TextColor="#087B39"
+                               VerticalOptions="Center" />
+
+                    </HorizontalStackLayout>
+
+                    <Label Text="Pontos disponíveis na sua conta"
+                           FontSize="12"
+                           TextColor="#888888" />
+
+                </VerticalStackLayout>
+
+            </Border>
+
+
+            <!-- ENTRADAS E SAÍDAS -->
+
+            <Grid ColumnDefinitions="*,*"
+                  ColumnSpacing="10">
+
+                <Border Grid.Column="0"
+                        BackgroundColor="White"
+                        Stroke="#D9EFDE"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 16"
+                        Padding="12">
+
+                    <VerticalStackLayout Spacing="5">
+
+                        <Label Text="↗ Entradas"
+                               FontSize="13"
+                               TextColor="#168B45"
+                               FontAttributes="Bold" />
+
+                        <Label x:Name="EntradasLabel"
+                               Text="+3.000"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               TextColor="#168B45" />
+
+                    </VerticalStackLayout>
+
+                </Border>
+
+                <Border Grid.Column="1"
+                        BackgroundColor="White"
+                        Stroke="#F0DADA"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 16"
+                        Padding="12">
+
+                    <VerticalStackLayout Spacing="5">
+
+                        <Label Text="↘ Saídas"
+                               FontSize="13"
+                               TextColor="#D34B4B"
+                               FontAttributes="Bold" />
+
+                        <Label x:Name="SaidasLabel"
+                               Text="-2.000"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               TextColor="#D34B4B" />
+
+                    </VerticalStackLayout>
+
+                </Border>
+
+            </Grid>
+
+
+            <Label Text="Movimentações recentes"
+                   FontSize="17"
+                   FontAttributes="Bold"
+                   TextColor="#202020"
+                   Margin="2,5,0,0" />
+
+        </VerticalStackLayout>
+
+
+        <!-- ====================================== -->
+        <!-- LISTA DE MOVIMENTAÇÕES -->
+        <!-- ====================================== -->
+
+        <CollectionView x:Name="HistoricoCollectionView"
+                        Grid.Row="2"
+                        Margin="15,0,15,12"
+                        SelectionMode="None">
+
+            <CollectionView.ItemTemplate>
+
+                <DataTemplate x:DataType="models:MovimentacaoPontos">
+
+                    <Border BackgroundColor="White"
+                            Stroke="#E0EEE2"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 16"
+                            Padding="13"
+                            Margin="0,0,0,10">
+
+                        <Grid ColumnDefinitions="42,*,Auto"
+                              RowDefinitions="Auto,Auto,Auto"
+                              ColumnSpacing="10"
+                              RowSpacing="5">
+
+                            <!-- ÍCONE -->
+
+                            <Border Grid.Column="0"
+                                    Grid.Row="0"
+                                    Grid.RowSpan="3"
+                                    WidthRequest="40"
+                                    HeightRequest="40"
+                                    BackgroundColor="#E8F7EB"
+                                    Stroke="Transparent"
+                                    StrokeShape="RoundRectangle 20"
+                                    VerticalOptions="Start">
+
+                                <Label Text="{Binding Icone}"
+                                       FontSize="21"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center" />
+
+                            </Border>
+
+
+                            <!-- TÍTULO -->
+
+                            <Label Grid.Column="1"
+                                   Grid.Row="0"
+                                   Text="{Binding Titulo}"
+                                   FontSize="13"
+                                   FontAttributes="Bold"
+                                   TextColor="#222222" />
+
+
+                            <!-- DATA -->
+
+                            <Label Grid.Column="1"
+                                   Grid.Row="1"
+                                   Text="{Binding DataFormatada}"
+                                   FontSize="11"
+                                   TextColor="#888888" />
+
+
+                            <!-- PONTOS -->
+
+                            <Label Grid.Column="2"
+                                   Grid.Row="0"
+                                   Text="{Binding PontosFormatados}"
+                                   FontSize="13"
+                                   FontAttributes="Bold"
+                                   TextColor="{Binding CorPontos}"
+                                   HorizontalTextAlignment="End" />
+
+
+                            <!-- DETALHES DA RECICLAGEM OU COMPRA -->
+
+                            <VerticalStackLayout Grid.Column="1"
+                                                 Grid.ColumnSpan="2"
+                                                 Grid.Row="2"
+                                                 Spacing="4"
+                                                 Margin="0,5,0,0">
+
+                                <Label Text="{Binding Detalhes}"
+                                       FontSize="12"
+                                       TextColor="#555555" />
+
+                                <VerticalStackLayout IsVisible="{Binding Entrada}"
+                                                     Spacing="3">
+
+                                    <Label Text="{Binding QuantidadeRecicladaKg, StringFormat='Quantidade reciclada: {0:N1} kg'}"
+                                           FontSize="12"
+                                           TextColor="#555555" />
+
+                                    <Label Text="{Binding LocalReciclado, StringFormat='Local: {0}'}"
+                                           FontSize="12"
+                                           TextColor="#555555" />
+
+                                    <Label Text="{Binding Materiais, StringFormat='Materiais: {0}'}"
+                                           FontSize="12"
+                                           TextColor="#555555" />
+
+                                </VerticalStackLayout>
+
+                                <Label Text="{Binding SaldoFormatado}"
+                                       FontSize="11"
+                                       TextColor="#168B45"
+                                       FontAttributes="Bold"
+                                       Margin="0,3,0,0" />
+
+                            </VerticalStackLayout>
+
+                        </Grid>
+
+                    </Border>
+
+                </DataTemplate>
+
+            </CollectionView.ItemTemplate>
+
+            <CollectionView.EmptyView>
+
+                <Label Text="Nenhuma movimentação encontrada."
+                       TextColor="#777777"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center" />
+
+            </CollectionView.EmptyView>
+
+        </CollectionView>
+
+    </Grid>
+
+</ContentPage>

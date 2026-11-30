@@ -64,7 +64,7 @@ public partial class PerfilRecicladorPage : ContentPage, IQueryAttributable
 
         SaldoPontosButton.IsVisible =
             ehPerfilProprio &&
-            usuario.Tipo == TipoUsuario.Reciclador;
+usuario.Tipo == MockUserService.TipoUsuario.Reciclador;
 
         if (SaldoPontosButton.IsVisible)
         {

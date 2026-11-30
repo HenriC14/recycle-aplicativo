@@ -1,25 +1,16 @@
 
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using recycleAPP.Models;
 
 namespace recycleAPP.Services;
 
-// Tipos de usuários do aplicativo
-public enum TipoUsuario
-{
-    Reciclador,
-    Coletor,
-    EmpresaParceira
-}
+// ==================================================
+// MODELO DE USUÁRIO
+// ==================================================
 
-// Modelo para composição de materiais reciclados
-public class MaterialPercentual
-{
-    public string Nome { get; set; } = string.Empty;
-    public double Percentual { get; set; }
-    public double PesoKg { get; set; }
-}
-
-// Modelo de usuário
 public class MockUser
 {
     public string Nome { get; set; } = string.Empty;
@@ -29,12 +20,14 @@ public class MockUser
     public string Cnpj { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public string Senha { get; set; } = string.Empty;
-    public TipoUsuario Tipo { get; set; }
 
-    // Campos específicos do perfil do usuário
+    public MockUserService.TipoUsuario Tipo { get; set; }
+
     public string Endereco { get; set; } = string.Empty;
+
     public int Seguidores { get; set; }
     public int Seguindo { get; set; }
+
     public double QuilosReciclados { get; set; }
     public int SaldoPontos { get; set; }
 
@@ -46,29 +39,114 @@ public class MockUser
     public double UltimaAtividadeKm { get; set; }
     public string UltimaAtividadeQuando { get; set; } = string.Empty;
 
-    public List<MaterialPercentual> Composicao { get; set; } = new();
+    public List<MockUserService.MaterialPercentual> Composicao { get; set; } = new();
 
-    // Campos específicos do ponto de coleta
     public string HorarioFuncionamento { get; set; } = string.Empty;
     public bool PontoAberto { get; set; }
+
     public List<string> MateriaisAceitos { get; set; } = new();
+
+    public double Latitude { get; set; }
+    public double Longitude { get; set; }
 }
 
-/// <summary>
-/// Implementação falsa de IAuthService para desenvolvimento
-/// do aplicativo sem necessidade de backend.
-/// </summary>
+// ==================================================
+// SERVIÇO MOCK
+// ==================================================
+
 public class MockUserService : IAuthService
 {
-    // ==========================================
-    // SOLICITAÇÕES DE RECICLAGEM
-    // ==========================================
+    // ==============================================
+    // SISTEMA DE FAVORITOS
+    // ==============================================
 
-    // Lista temporária de solicitações
+    // Cada favorito pertence a um reciclador específico.
+    // Assim, usuários diferentes podem ter favoritos diferentes.
+
+    private static readonly HashSet<(string Reciclador, string Coletor)>
+        Favoritos = new()
+        {
+            // Maria já começa com Ferro Velho Conceição favoritado.
+            ("maria", "ferrovelho")
+        };
+
+    // Evento para atualizar a lista quando um favorito mudar.
+    public static event Action? FavoritosAlterados;
+
+    private static string NormalizarFavorito(string username)
+    {
+        return username.Trim().ToLowerInvariant();
+    }
+
+    // Verifica se o coletor está favoritado pelo reciclador.
+    public static bool EstaFavorito(
+        string recicladorUsername,
+        string coletorUsername)
+    {
+        string reciclador =
+            NormalizarFavorito(recicladorUsername);
+
+        string coletor =
+            NormalizarFavorito(coletorUsername);
+
+        return Favoritos.Contains((reciclador, coletor));
+    }
+
+    // Adiciona ou remove um favorito.
+    public static void AlternarFavorito(
+        string recicladorUsername,
+        string coletorUsername)
+    {
+        string reciclador =
+            NormalizarFavorito(recicladorUsername);
+
+        string coletor =
+            NormalizarFavorito(coletorUsername);
+
+        var relacionamento = (reciclador, coletor);
+
+        if (Favoritos.Contains(relacionamento))
+        {
+            Favoritos.Remove(relacionamento);
+        }
+        else
+        {
+            Favoritos.Add(relacionamento);
+        }
+
+        FavoritosAlterados?.Invoke();
+    }
+
+
+    // ==============================================
+    // TIPOS DE USUÁRIO
+    // ==============================================
+
+    public enum TipoUsuario
+    {
+        Reciclador,
+        Coletor,
+        EmpresaParceira
+    }
+
+    // ==============================================
+    // COMPOSIÇÃO DOS MATERIAIS
+    // ==============================================
+
+    public class MaterialPercentual
+    {
+        public string Nome { get; set; } = string.Empty;
+        public double Percentual { get; set; }
+        public double PesoKg { get; set; }
+    }
+
+    // ==============================================
+    // SOLICITAÇÕES DE RECICLAGEM
+    // ==============================================
+
     public static List<SolicitacaoReciclagem> Solicitacoes { get; }
         = new();
 
-    // Registra uma nova solicitação
     public static Task RegistrarSolicitacaoAsync(
         SolicitacaoReciclagem solicitacao)
     {
@@ -77,158 +155,114 @@ public class MockUserService : IAuthService
         return Task.CompletedTask;
     }
 
+    // ==============================================
+    // SISTEMA DE SEGUIDORES
+    // ==============================================
 
-    // ==========================================
-    // RELACIONAMENTOS: SEGUIR / DEIXAR DE SEGUIR
-    // ==========================================
+    // Armazena os relacionamentos entre usuários.
+    // Cada relacionamento contém quem segue e quem é seguido.
 
-    // ARMAZENAMENTO TEMPORÁRIO EM MEMÓRIA.
-    //
-    // FUTURA INTEGRAÇÃO COM BANCO DE DADOS:
-    // Substituir a lista Relacionamentos e os métodos
-    // desta seção por operações no banco de dados.
-    //
-    // A estrutura de cada relacionamento será:
-    // - SeguidorUsername
-    // - SeguidoUsername
-    //
-    // Manter as assinaturas dos métodos facilita
-    // a substituição sem precisar modificar as páginas.
+    private static readonly HashSet<(string Seguidor, string Seguido)>
+        Relacionamentos = new();
 
-    private static readonly List<RelacionamentoSeguir> Relacionamentos = new();
+    // Padroniza o nome de usuário para evitar diferenças
+    // entre letras maiúsculas e minúsculas.
 
-    private class RelacionamentoSeguir
+    private static string NormalizarUsername(string username)
     {
-        public string SeguidorUsername { get; set; } = string.Empty;
-
-        public string SeguidoUsername { get; set; } = string.Empty;
+        return username.Trim().ToLowerInvariant();
     }
 
-    // Verifica se uma conta já segue outra.
+    // Verifica se um usuário segue outro.
+
     public static bool EstaSeguindo(
         string seguidorUsername,
         string seguidoUsername)
     {
-        return Relacionamentos.Any(r =>
-            r.SeguidorUsername.Equals(
-                seguidorUsername,
-                StringComparison.OrdinalIgnoreCase) &&
+        string seguidor = NormalizarUsername(seguidorUsername);
+        string seguido = NormalizarUsername(seguidoUsername);
 
-            r.SeguidoUsername.Equals(
-                seguidoUsername,
-                StringComparison.OrdinalIgnoreCase));
+        return Relacionamentos.Contains((seguidor, seguido));
     }
 
-    // Registrar relacionamento.
-    public static Task<bool> SeguirUsuarioAsync(
+    // Seguir outro usuário.
+
+    public static Task SeguirUsuarioAsync(
         string seguidorUsername,
         string seguidoUsername)
     {
-        // Impede dados vazios e que uma conta siga a si mesma.
-        if (string.IsNullOrWhiteSpace(seguidorUsername) ||
-            string.IsNullOrWhiteSpace(seguidoUsername) ||
-            seguidorUsername.Equals(
-                seguidoUsername,
-                StringComparison.OrdinalIgnoreCase))
-        {
-            return Task.FromResult(false);
-        }
+        string seguidor = NormalizarUsername(seguidorUsername);
+        string seguido = NormalizarUsername(seguidoUsername);
 
-        // Verifica se as duas contas existem.
-        bool seguidorExiste = Usuarios.Any(u =>
-            u.Username.Equals(
-                seguidorUsername,
-                StringComparison.OrdinalIgnoreCase));
+        // Impede que o usuário siga a si mesmo.
+        if (seguidor == seguido)
+            return Task.CompletedTask;
 
-        bool seguidoExiste = Usuarios.Any(u =>
-            u.Username.Equals(
-                seguidoUsername,
-                StringComparison.OrdinalIgnoreCase));
+        // HashSet impede relacionamentos duplicados.
+        Relacionamentos.Add((seguidor, seguido));
 
-        // Impede relacionamentos duplicados.
-        if (!seguidorExiste ||
-            !seguidoExiste ||
-            EstaSeguindo(seguidorUsername, seguidoUsername))
-        {
-            return Task.FromResult(false);
-        }
-
-        Relacionamentos.Add(new RelacionamentoSeguir
-        {
-            SeguidorUsername = seguidorUsername,
-            SeguidoUsername = seguidoUsername
-        });
-
-        AtualizarContadoresRelacionamentos();
-
-        return Task.FromResult(true);
+        return Task.CompletedTask;
     }
 
-    // Remover relacionamento.
-    public static Task<bool> DeixarDeSeguirUsuarioAsync(
+    // Deixar de seguir outro usuário.
+
+    public static Task DeixarDeSeguirUsuarioAsync(
         string seguidorUsername,
         string seguidoUsername)
     {
-        var relacionamento = Relacionamentos.FirstOrDefault(r =>
-            r.SeguidorUsername.Equals(
-                seguidorUsername,
-                StringComparison.OrdinalIgnoreCase) &&
+        string seguidor = NormalizarUsername(seguidorUsername);
+        string seguido = NormalizarUsername(seguidoUsername);
 
-            r.SeguidoUsername.Equals(
-                seguidoUsername,
-                StringComparison.OrdinalIgnoreCase));
+        Relacionamentos.Remove((seguidor, seguido));
 
-        if (relacionamento is null)
-            return Task.FromResult(false);
-
-        Relacionamentos.Remove(relacionamento);
-
-        AtualizarContadoresRelacionamentos();
-
-        return Task.FromResult(true);
+        return Task.CompletedTask;
     }
 
-    // Quantidade de seguidores de uma conta.
+    // Quantidade de seguidores de um usuário.
+
     public static int ObterQuantidadeSeguidores(string username)
     {
-        return Relacionamentos.Count(r =>
-            r.SeguidoUsername.Equals(
-                username,
-                StringComparison.OrdinalIgnoreCase));
+        string usuario = NormalizarUsername(username);
+
+        var mock = Usuarios.FirstOrDefault(u =>
+            NormalizarUsername(u.Username) == usuario);
+
+        int quantidadeInicial = mock?.Seguidores ?? 0;
+
+        int novosSeguidores = Relacionamentos.Count(r =>
+            r.Seguido == usuario);
+
+        return quantidadeInicial + novosSeguidores;
     }
 
-    // Quantidade de contas que uma conta segue.
+    // Quantidade de usuários que uma pessoa segue.
+
     public static int ObterQuantidadeSeguindo(string username)
     {
-        return Relacionamentos.Count(r =>
-            r.SeguidorUsername.Equals(
-                username,
-                StringComparison.OrdinalIgnoreCase));
+        string usuario = NormalizarUsername(username);
+
+        var mock = Usuarios.FirstOrDefault(u =>
+            NormalizarUsername(u.Username) == usuario);
+
+        int quantidadeInicial = mock?.Seguindo ?? 0;
+
+        int novosSeguindo = Relacionamentos.Count(r =>
+            r.Seguidor == usuario);
+
+        return quantidadeInicial + novosSeguindo;
     }
 
-    // Atualiza os contadores de todos os usuários.
-    private static void AtualizarContadoresRelacionamentos()
-    {
-        foreach (var usuario in Usuarios)
-        {
-            usuario.Seguidores =
-                ObterQuantidadeSeguidores(usuario.Username);
-
-            usuario.Seguindo =
-                ObterQuantidadeSeguindo(usuario.Username);
-        }
-    }
-
-
-    // ==========================================
-    // USUÁRIOS SIMULADOS
-    // ==========================================
+    // ==============================================
+    // USUÁRIOS MOCK
+    // ==============================================
 
     private static readonly List<MockUser> Usuarios = new()
     {
-        // ======================================
+        // ==============================================
         // COLETORES
-        // ======================================
+        // ==============================================
+
+        // FERRO VELHO CONCEIÇÃO
 
         new MockUser
         {
@@ -241,7 +275,10 @@ public class MockUserService : IAuthService
             Senha = "123456",
             Tipo = TipoUsuario.Coletor,
 
-            Endereco = "Av. Conceicao, 4567, Vila Maria, Sao Paulo, SP",
+            Endereco = "Av. Conceição, 3552 - Vila Maria Alta, São Paulo - SP, 02135-001",
+
+            Latitude = -23.494828,
+            Longitude = -46.583412,
 
             Seguidores = 5,
             Seguindo = 10,
@@ -260,7 +297,7 @@ public class MockUserService : IAuthService
                 new() { Nome = "Plastico", Percentual = 70, PesoKg = 14 },
                 new() { Nome = "Metal", Percentual = 12, PesoKg = 2.4 },
                 new() { Nome = "Vidro", Percentual = 3, PesoKg = 0.6 },
-                new() { Nome = "Papel", Percentual = 0, PesoKg = 0 },
+                new() { Nome = "Papel", Percentual = 0, PesoKg = 0 }
             },
 
             HorarioFuncionamento = "08:00 - 18:00",
@@ -275,6 +312,8 @@ public class MockUserService : IAuthService
             }
         },
 
+        // METAL FORTE RECICLAGEM
+
         new MockUser
         {
             Nome = "Metal Forte Reciclagem",
@@ -285,7 +324,10 @@ public class MockUserService : IAuthService
             Senha = "123456",
             Tipo = TipoUsuario.Coletor,
 
-            Endereco = "Rua Antonio de Barros, 850, Tatuape, Sao Paulo, SP",
+            Endereco = "Rua Curuçá, 580 - Vila Maria, São Paulo - SP",
+
+            Latitude = -23.487920,
+            Longitude = -46.582100,
 
             HorarioFuncionamento = "08:00 - 17:00",
             PontoAberto = true,
@@ -295,6 +337,8 @@ public class MockUserService : IAuthService
                 "Metal"
             }
         },
+
+        // PLASTISUL RECICLAGEM
 
         new MockUser
         {
@@ -306,7 +350,10 @@ public class MockUserService : IAuthService
             Senha = "123456",
             Tipo = TipoUsuario.Coletor,
 
-            Endereco = "Rua Vergueiro, 1450, Vila Mariana, Sao Paulo, SP",
+            Endereco = "Rua Araritaguaba, 350 - Vila Maria Baixa, São Paulo - SP",
+
+            Latitude = -23.501100,
+            Longitude = -46.584700,
 
             HorarioFuncionamento = "09:00 - 18:00",
             PontoAberto = true,
@@ -316,6 +363,8 @@ public class MockUserService : IAuthService
                 "Plastico"
             }
         },
+
+        // PAPEL NOVO COLETA
 
         new MockUser
         {
@@ -327,7 +376,10 @@ public class MockUserService : IAuthService
             Senha = "123456",
             Tipo = TipoUsuario.Coletor,
 
-            Endereco = "Rua das Laranjeiras, 320, Santana, Sao Paulo, SP",
+            Endereco = "Rua da Gávea, 820 - Vila Maria, São Paulo - SP",
+
+            Latitude = -23.493000,
+            Longitude = -23.571800,
 
             HorarioFuncionamento = "08:30 - 17:30",
             PontoAberto = true,
@@ -337,6 +389,8 @@ public class MockUserService : IAuthService
                 "Papel"
             }
         },
+
+        // VIDRO VERDE COLETA
 
         new MockUser
         {
@@ -348,7 +402,10 @@ public class MockUserService : IAuthService
             Senha = "123456",
             Tipo = TipoUsuario.Coletor,
 
-            Endereco = "Avenida Cruzeiro do Sul, 2100, Santana, Sao Paulo, SP",
+            Endereco = "Rua Andaraí, 415 - Vila Maria Alta, São Paulo - SP",
+
+            Latitude = -23.487500,
+            Longitude = -46.574200,
 
             HorarioFuncionamento = "10:00 - 19:00",
             PontoAberto = true,
@@ -358,6 +415,8 @@ public class MockUserService : IAuthService
                 "Vidro"
             }
         },
+
+        // ECO DUPLA RECICLAGEM
 
         new MockUser
         {
@@ -369,7 +428,10 @@ public class MockUserService : IAuthService
             Senha = "123456",
             Tipo = TipoUsuario.Coletor,
 
-            Endereco = "Rua Conselheiro Moreira de Barros, 670, Casa Verde, Sao Paulo, SP",
+            Endereco = "Rua Eli, 225 - Vila Maria, São Paulo - SP",
+
+            Latitude = -23.484300,
+            Longitude = -46.588200,
 
             HorarioFuncionamento = "08:00 - 16:00",
             PontoAberto = true,
@@ -381,6 +443,8 @@ public class MockUserService : IAuthService
             }
         },
 
+        // RECICLA TRÊS IRMÃOS
+
         new MockUser
         {
             Nome = "Recicla Tres Irmaos",
@@ -391,7 +455,10 @@ public class MockUserService : IAuthService
             Senha = "123456",
             Tipo = TipoUsuario.Coletor,
 
-            Endereco = "Rua Voluntarios da Patria, 980, Santana, Sao Paulo, SP",
+            Endereco = "Av. Alberto Byington, 1450 - Vila Maria, São Paulo - SP",
+
+            Latitude = -23.493700,
+            Longitude = -23.566800,
 
             HorarioFuncionamento = "08:00 - 18:30",
             PontoAberto = true,
@@ -404,9 +471,9 @@ public class MockUserService : IAuthService
             }
         },
 
-        // ======================================
+        // ==============================================
         // RECICLADORES
-        // ======================================
+        // ==============================================
 
         new MockUser
         {
@@ -420,8 +487,8 @@ public class MockUserService : IAuthService
 
             Endereco = "Rua das Flores, 120, Jardim Sao Paulo, Sao Paulo, SP",
 
-            Seguidores = 5,
-            Seguindo = 10,
+            Seguidores = 12,
+            Seguindo = 8,
             QuilosReciclados = 35,
             SaldoPontos = 1000,
 
@@ -438,13 +505,13 @@ public class MockUserService : IAuthService
                 new() { Nome = "Papel", Percentual = 55, PesoKg = 19.25 },
                 new() { Nome = "Plastico", Percentual = 30, PesoKg = 10.5 },
                 new() { Nome = "Vidro", Percentual = 10, PesoKg = 3.5 },
-                new() { Nome = "Metal", Percentual = 5, PesoKg = 1.75 },
+                new() { Nome = "Metal", Percentual = 5, PesoKg = 1.75 }
             }
         },
 
-        // ======================================
-        // EMPRESAS PARCEIRAS
-        // ======================================
+        // ==============================================
+        // EMPRESA PARCEIRA
+        // ==============================================
 
         new MockUser
         {
@@ -458,9 +525,9 @@ public class MockUserService : IAuthService
         }
     };
 
-    // ==========================================
-    // BUSCA DE PONTOS DE COLETA
-    // ==========================================
+    // ==============================================
+    // CONSULTAR PONTOS DE COLETA
+    // ==============================================
 
     public Task<List<MockUser>> GetPontosColetaAsync()
     {
@@ -471,9 +538,9 @@ public class MockUserService : IAuthService
         return Task.FromResult(pontos);
     }
 
-    // ==========================================
-    // LOGIN
-    // ==========================================
+    // ==============================================
+    // LOGIN DO RECICLADOR
+    // ==============================================
 
     public Task<MockUser?> TryLoginAsync(
         string username,
@@ -487,6 +554,10 @@ public class MockUserService : IAuthService
 
         return Task.FromResult(user);
     }
+
+    // ==============================================
+    // LOGIN DO COLETOR
+    // ==============================================
 
     public Task<MockUser?> TryLoginColetorAsync(
         string cpf,
@@ -502,9 +573,9 @@ public class MockUserService : IAuthService
         return Task.FromResult(user);
     }
 
-    // ==========================================
+    // ==============================================
     // CADASTRO DE RECICLADOR
-    // ==========================================
+    // ==============================================
 
     public Task<string?> RegisterAsync(MockUser novoUsuario)
     {
@@ -522,9 +593,9 @@ public class MockUserService : IAuthService
         return Task.FromResult<string?>(null);
     }
 
-    // ==========================================
+    // ==============================================
     // CADASTRO DE COLETOR
-    // ==========================================
+    // ==============================================
 
     public Task<string?> RegisterColetorAsync(
         MockUser novoColetor)
@@ -543,9 +614,9 @@ public class MockUserService : IAuthService
         return Task.FromResult<string?>(null);
     }
 
-    // ==========================================
-    // VALIDAÇÃO DE DUPLICIDADE
-    // ==========================================
+    // ==============================================
+    // VALIDAR DUPLICIDADE
+    // ==============================================
 
     private static string? ValidarDuplicidade(
         MockUser usuario,

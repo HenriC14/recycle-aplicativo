@@ -7,9 +7,9 @@
              BackgroundColor="#EAFBEF"
              Shell.NavBarIsVisible="False">
 
-    <Grid RowDefinitions="Auto,*,Auto">
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
 
-        <!-- FILTROS -->
+        <!-- FILTROS DE MATERIAIS -->
 
         <Grid Grid.Row="0"
               Padding="7,5,7,8"
@@ -62,10 +62,42 @@
 
         </Grid>
 
+        <!-- BARRA DE PESQUISA -->
 
-        <!-- CARDS -->
+        <Border Grid.Row="1"
+                Margin="15,0,15,8"
+                Padding="10,0"
+                BackgroundColor="White"
+                Stroke="#3FBF63"
+                StrokeThickness="1"
+                StrokeShape="RoundRectangle 10">
 
-        <CollectionView Grid.Row="1"
+            <Grid ColumnDefinitions="30,*">
+
+                <Label Grid.Column="0"
+                       Text="⌕"
+                       FontSize="25"
+                       TextColor="#777777"
+                       VerticalOptions="Center"
+                       HorizontalOptions="Center" />
+
+                <Entry Grid.Column="1"
+                       x:Name="PesquisaEntry"
+                       Placeholder="Pesquisar ponto de coleta..."
+                       PlaceholderColor="#999999"
+                       TextColor="#222222"
+                       FontSize="14"
+                       ClearButtonVisibility="WhileEditing"
+                       ReturnType="Search"
+                       TextChanged="OnPesquisaTextChanged" />
+
+            </Grid>
+
+        </Border>
+
+        <!-- CARDS DOS PONTOS DE COLETA -->
+
+        <CollectionView Grid.Row="2"
                         ItemsSource="{Binding PontosFiltrados}"
                         SelectionMode="None"
                         Margin="15,0,15,5">
@@ -78,12 +110,8 @@
             <CollectionView.ItemTemplate>
 
                 <DataTemplate>
-
                     <controls:PontoDeColetaCard />
-                    
-
                 </DataTemplate>
-
 
             </CollectionView.ItemTemplate>
 
@@ -98,9 +126,10 @@
                            TextColor="#777777"
                            FontSize="14" />
 
-                    <Label Text="Tente selecionar outro material."
+                    <Label Text="Tente pesquisar outro nome ou selecionar outro material."
                            TextColor="#999999"
-                           FontSize="12" />
+                           FontSize="12"
+                           HorizontalTextAlignment="Center" />
 
                 </VerticalStackLayout>
 
@@ -108,10 +137,9 @@
 
         </CollectionView>
 
+        <!-- BARRA INFERIOR -->
 
-        <!-- NAVBAR QUE VOCÊ JÁ POSSUI -->
-
-        <controls:BottomNavBar Grid.Row="2" />
+        <controls:BottomNavBar Grid.Row="3" />
 
     </Grid>
 
